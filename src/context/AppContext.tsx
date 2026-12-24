@@ -4,6 +4,7 @@ import {
   signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -16,7 +17,16 @@ import {
   orderBy,
   query,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, handleFirestoreError, OperationType, testConnection } from '../lib/firebase';
+import {
+  auth,
+  clearDriveAccessToken,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  OperationType,
+  setDriveAccessToken,
+  testConnection,
+} from '../lib/firebase';
 import { bootstrapBrentAccount, claimInviteToken } from '../lib/db';
 import { BOOTSTRAP_ADMIN_EMAIL, DEFAULT_SITE_CONFIG } from '../lib/constants';
 import type {
@@ -233,6 +243,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!firebaseUser) {
+        clearDriveAccessToken();
+      }
       setUser(firebaseUser);
       setAuthReady(true);
       await resolveUserAccess(firebaseUser);
@@ -410,7 +423,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const loginWithGoogle = useCallback(async (): Promise<string | null> => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      const credential = GoogleAuthProvider.credentialFromResult(result);
+      if (credential?.accessToken) {
+        setDriveAccessToken(credential.accessToken);
+      }
       return null;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -477,6 +494,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     setAdminMode(false);
+    clearDriveAccessToken();
     await signOut(auth);
   }, []);
 

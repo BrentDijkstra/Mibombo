@@ -1,13 +1,61 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+
+export const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+SCOPES.forEach((scope) => googleProvider.addScope(scope));
+
+// In-memory only (never stored in localStorage or sessionStorage)
+let cachedDriveAccessToken: string | null = null;
+let cachedDriveTokenExpiresAt = 0;
+
+export function setDriveAccessToken(token: string | null) {
+  cachedDriveAccessToken = token;
+  cachedDriveTokenExpiresAt = token ? Date.now() + 50 * 60 * 1000 : 0;
+}
+
+export function clearDriveAccessToken() {
+  cachedDriveAccessToken = null;
+  cachedDriveTokenExpiresAt = 0;
+}
+
+export function getCachedDriveAccessToken(): string | null {
+  if (!cachedDriveAccessToken || Date.now() >= cachedDriveTokenExpiresAt) {
+    return null;
+  }
+  return cachedDriveAccessToken;
+}
+
+/**
+ * Must be called directly inside a user click/submit handler so mobile Safari allows the popup.
+ * Reuses the in-memory token if still valid.
+ */
+export async function ensureDriveAccessToken(): Promise<string> {
+  const existing = getCachedDriveAccessToken();
+  if (existing) return existing;
+
+  const driveProvider = new GoogleAuthProvider();
+  SCOPES.forEach((scope) => driveProvider.addScope(scope));
+  const currentEmail = auth.currentUser?.email;
+  driveProvider.setCustomParameters(
+    currentEmail ? { login_hint: currentEmail } : { prompt: 'select_account' },
+  );
+
+  const result = await signInWithPopup(auth, driveProvider);
+  const credential = GoogleAuthProvider.credentialFromResult(result);
+  if (!credential?.accessToken) {
+    throw new Error('Kon geen toegang krijgen tot Google Drive. Probeer het opnieuw.');
+  }
+  setDriveAccessToken(credential.accessToken);
+  return credential.accessToken;
+}
 
 export enum OperationType {
   CREATE = 'create',
