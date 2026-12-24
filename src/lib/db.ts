@@ -23,6 +23,7 @@ import type {
   PageId,
   SiteConfig,
   UserPrivate,
+  VideoProvider,
 } from '../types';
 
 export async function createNotification(params: {
@@ -389,6 +390,67 @@ export async function addPhotoToAlbum(params: {
     });
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, `photos/${id}`);
+  }
+}
+
+export async function addVideoToAlbum(params: {
+  albumId: string;
+  videoUrl: string;
+  videoProvider: VideoProvider;
+  thumbnailUrl?: string;
+  caption: string;
+  durationLabel?: string;
+  uploadedByUid: string;
+  uploadedByName: string;
+}) {
+  const {
+    albumId,
+    videoUrl,
+    videoProvider,
+    thumbnailUrl = '',
+    caption,
+    durationLabel = '',
+    uploadedByUid,
+    uploadedByName,
+  } = params;
+  const id = makeSafeId('video');
+  const now = new Date().toISOString();
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'photos', id), {
+      albumId,
+      caption: caption.slice(0, 240),
+      imageUrl: thumbnailUrl,
+      mediaType: 'video',
+      videoUrl: videoUrl.slice(0, 1000),
+      videoProvider,
+      durationLabel: durationLabel.trim().slice(0, 20),
+      uploadedByUid,
+      uploadedByName: uploadedByName.slice(0, 60),
+      createdAt: now,
+    });
+    const albumUpdate: Record<string, unknown> = {
+      photoCount: increment(1),
+      updatedAt: now,
+    };
+    // Only replace album cover if the video provides an actual image thumbnail (e.g. YouTube)
+    if (thumbnailUrl && thumbnailUrl.length < 340_000) {
+      albumUpdate.coverUrl = thumbnailUrl;
+    }
+    batch.update(doc(db, 'albums', albumId), albumUpdate);
+    await batch.commit();
+    await createNotification({
+      type: 'photo',
+      title: 'Nieuw filmpje toegevoegd',
+      message: `${uploadedByName} voegde een filmpje toe aan het Fotoboek.`,
+      targetPage: 'photos',
+      targetId: albumId,
+      actorUid: uploadedByUid,
+      actorName: uploadedByName,
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, `photos/${id}`);
+    throw err;
   }
 }
 

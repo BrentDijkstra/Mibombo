@@ -1,7 +1,7 @@
 import { format, formatDistanceToNow, isValid, parseISO } from 'date-fns';
 import { nl } from 'date-fns/locale';
 import { DUTCH_MONTHS } from './constants';
-import type { AvailabilityOverride, AvailabilityStatus, Member } from '../types';
+import type { AvailabilityOverride, AvailabilityStatus, Member, VideoProvider } from '../types';
 
 export function formatDutchDateTime(iso?: string): string {
   if (!iso) return 'Nog te bepalen';
@@ -123,6 +123,125 @@ export function safeImageSrc(url?: string): string {
     return url;
   }
   return isSafeHttpUrl(url) ? url : '';
+}
+
+export interface ParsedVideoEmbed {
+  provider: VideoProvider;
+  embedUrl: string;
+  sourceUrl: string;
+  thumbnailUrl: string;
+}
+
+export function getVideoProviderLabel(provider?: VideoProvider): string {
+  switch (provider) {
+    case 'youtube':
+      return 'YouTube';
+    case 'drive':
+      return 'Google Drive';
+    case 'vimeo':
+      return 'Vimeo';
+    case 'direct':
+      return 'Video';
+    default:
+      return 'Video';
+  }
+}
+
+export function parseVideoEmbed(rawUrl?: string): ParsedVideoEmbed | null {
+  if (!rawUrl) return null;
+  let candidate = rawUrl.trim();
+  if (!candidate) return null;
+  if (!/^https?:\/\//i.test(candidate)) {
+    candidate = `https://${candidate}`;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    return null;
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+  // Upgrade http to https for embed safety on HTTPS production hosts
+  parsed.protocol = 'https:';
+
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname;
+
+  // YouTube (watch, youtu.be, shorts, live, embed)
+  if (
+    host === 'youtu.be' ||
+    host === 'youtube.com' ||
+    host === 'www.youtube.com' ||
+    host === 'm.youtube.com' ||
+    host === 'youtube-nocookie.com' ||
+    host === 'www.youtube-nocookie.com'
+  ) {
+    let videoId = '';
+    if (host === 'youtu.be') {
+      videoId = path.split('/').filter(Boolean)[0] || '';
+    } else if (path === '/watch') {
+      videoId = parsed.searchParams.get('v') || '';
+    } else {
+      const m = path.match(/^\/(?:embed|shorts|live|v)\/([a-zA-Z0-9_-]{6,20})/);
+      if (m) videoId = m[1];
+    }
+    if (/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
+      return {
+        provider: 'youtube',
+        embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`,
+        sourceUrl: `https://www.youtube.com/watch?v=${videoId}`,
+        thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+      };
+    }
+    return null;
+  }
+
+  // Google Drive (/file/d/{id}/... or ?id={id})
+  if (host === 'drive.google.com') {
+    const fileMatch = path.match(/^\/file\/d\/([a-zA-Z0-9_-]{10,80})/);
+    const id = fileMatch?.[1] || parsed.searchParams.get('id') || '';
+    if (/^[a-zA-Z0-9_-]{10,80}$/.test(id)) {
+      return {
+        provider: 'drive',
+        embedUrl: `https://drive.google.com/file/d/${id}/preview`,
+        sourceUrl: `https://drive.google.com/file/d/${id}/view`,
+        thumbnailUrl: '',
+      };
+    }
+    return null;
+  }
+
+  // Vimeo (including unlisted hash URLs like vimeo.com/123456789/abcdef)
+  if (host === 'vimeo.com' || host === 'www.vimeo.com' || host === 'player.vimeo.com') {
+    const m = path.match(/^\/(?:video\/)?(\d{5,15})(?:\/([a-zA-Z0-9]+))?/);
+    if (m) {
+      const id = m[1];
+      const hash = m[2] || parsed.searchParams.get('h') || '';
+      const validHash = hash && /^[a-zA-Z0-9]{4,32}$/.test(hash) ? hash : '';
+      return {
+        provider: 'vimeo',
+        embedUrl: `https://player.vimeo.com/video/${id}${validHash ? `?h=${validHash}` : ''}`,
+        sourceUrl: `https://vimeo.com/${id}${validHash ? `/${validHash}` : ''}`,
+        thumbnailUrl: '',
+      };
+    }
+    return null;
+  }
+
+  // Direct HTTPS video file (.mp4, .mov, .webm, .m4v)
+  if (/\.(mp4|mov|webm|m4v)$/i.test(path)) {
+    const safeUrl = parsed.toString();
+    return {
+      provider: 'direct',
+      embedUrl: safeUrl,
+      sourceUrl: safeUrl,
+      thumbnailUrl: '',
+    };
+  }
+
+  return null;
 }
 
 /**

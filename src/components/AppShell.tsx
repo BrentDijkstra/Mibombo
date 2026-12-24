@@ -42,7 +42,7 @@ const PAGE_ICONS: Record<PageId, React.ComponentType<{ className?: string }>> = 
 // Exact items inside "Meer" menu (calm, logical grouping — removed pages completely gone)
 const MORE_MENU_PAGES: PageId[] = [
   'photos',
-  'calendar',
+  'meetups',
   'activities',
   'birthdays',
   'pot',
@@ -200,18 +200,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="leading-none">Hub</span>
             </button>
 
-            {/* 2. Afspreekplanner (replaces Agenda in this exact slot) */}
+            {/* 2. Kalender */}
             <button
               type="button"
-              onClick={() => navigate('meetups')}
+              onClick={() => navigate('calendar')}
               className={`flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors h-full cursor-pointer ${
-                activePage === 'meetups' ? 'text-[#DCEAF5]' : 'text-[#899CB2] hover:text-[#CFDCE9]'
+                activePage === 'calendar' ? 'text-[#DCEAF5]' : 'text-[#899CB2] hover:text-[#CFDCE9]'
               }`}
             >
-              <CalendarClock
-                className={`h-[19px] w-[19px] ${activePage === 'meetups' ? 'text-[#7FB3D5]' : ''}`}
+              <CalendarDays
+                className={`h-[19px] w-[19px] ${activePage === 'calendar' ? 'text-[#7FB3D5]' : ''}`}
               />
-              <span className="leading-none">Plannen</span>
+              <span className="leading-none">Kalender</span>
             </button>
 
             {/* 3. Center + button with permanent "Afspreken" label directly underneath */}
@@ -295,14 +295,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 const active = activePage === id;
                 const shortLabelMap: Partial<Record<PageId, string>> = {
                   photos: 'Fotoboek',
-                  calendar: 'Kalender',
+                  meetups: 'Plannen',
                   activities: 'Activiteiten',
                   birthdays: 'Verjaardagen',
                   pot: 'Mibombo Pot',
                 };
                 const subtitleMap: Partial<Record<PageId, string>> = {
                   photos: 'Albums & foto’s',
-                  calendar: 'Overzicht & vrij',
+                  meetups: 'Afspraken & overzicht',
                   activities: 'Uitjes plannen',
                   birthdays: 'Data & wensen',
                   pot: 'Kosten delen',

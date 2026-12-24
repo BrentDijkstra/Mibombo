@@ -212,7 +212,16 @@ service cloud.firestore {
     function isValidPhoto(data) {
       return isStr(data.albumId, 128) && data.albumId.size() >= 1
         && isOptStr(data, 'caption', 240)
-        && isStr(data.imageUrl, 650000) && data.imageUrl.size() >= 5
+        && isStr(data.imageUrl, 650000)
+        && (!( 'mediaType' in data ) || data.mediaType in ['photo', 'video'])
+        && isOptStr(data, 'videoUrl', 1000)
+        && (!( 'videoProvider' in data ) || data.videoProvider in ['youtube', 'drive', 'vimeo', 'direct'])
+        && isOptStr(data, 'durationLabel', 20)
+        && (
+          (('mediaType' in data) && data.mediaType == 'video')
+            ? (('videoUrl' in data) && data.videoUrl.size() >= 8 && data.videoUrl.matches('^https://.*') && ('videoProvider' in data))
+            : (data.imageUrl.size() >= 5)
+        )
         && isStr(data.uploadedByUid, 128)
         && isStr(data.uploadedByName, 60)
         && isOptStr(data, 'createdAt', 64);

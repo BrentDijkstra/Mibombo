@@ -11,14 +11,21 @@ import {
   Trash2,
   ArrowLeft,
   X,
+  Film,
+  Play,
+  ExternalLink,
+  Link2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { db, handleFirestoreError, makeSafeId, OperationType } from '../lib/firebase';
-import { addPhotoToAlbum, moveToTrashAndDelete } from '../lib/db';
+import { addPhotoToAlbum, addVideoToAlbum, moveToTrashAndDelete } from '../lib/db';
 import { ASSETS } from '../lib/constants';
 import {
   compressImageFile,
   formatRelativeDutch,
+  getVideoProviderLabel,
+  isSafeHttpUrl,
+  parseVideoEmbed,
   safeImageSrc,
 } from '../lib/helpers';
 import { CommentsSection } from '../components/CommentsSection';
@@ -41,6 +48,7 @@ export function PhotosPage() {
   const [activeAlbumId, setActiveAlbumId] = useState<string>('');
   const [albumModalOpen, setAlbumModalOpen] = useState(false);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [uploadMode, setUploadMode] = useState<'photo' | 'video'>('photo');
   const [lightboxPhoto, setLightboxPhoto] = useState<Photo | null>(null);
   const [deletePhotoTarget, setDeletePhotoTarget] = useState<Photo | null>(null);
   const [deleteAlbumTarget, setDeleteAlbumTarget] = useState<Album | null>(null);
@@ -48,13 +56,17 @@ export function PhotosPage() {
   const [albumTitle, setAlbumTitle] = useState('');
   const [albumDesc, setAlbumDesc] = useState('');
 
-  // Upload state (no external URL input in normal flow)
+  // Upload state (photo or long video embed)
   const [caption, setCaption] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [videoUrlInput, setVideoUrlInput] = useState('');
+  const [durationLabel, setDurationLabel] = useState('');
   const [uploading, setUploading] = useState(false);
 
   const displayName = currentMember?.displayName || currentMember?.name || user?.displayName || 'Lid';
+
+  const parsedVideo = useMemo(() => parseVideoEmbed(videoUrlInput), [videoUrlInput]);
 
   useEffect(() => {
     if (selectedTargetId && albums.some((a) => a.id === selectedTargetId)) {
@@ -133,6 +145,32 @@ export function PhotosPage() {
     [photos, activeAlbumId],
   );
 
+  const albumCounts = useMemo(() => {
+    const map: Record<string, { photos: number; videos: number }> = {};
+    for (const p of photos) {
+      if (!map[p.albumId]) map[p.albumId] = { photos: 0, videos: 0 };
+      if (p.mediaType === 'video') {
+        map[p.albumId].videos += 1;
+      } else {
+        map[p.albumId].photos += 1;
+      }
+    }
+    return map;
+  }, [photos]);
+
+  const formatAlbumCount = (album: Album) => {
+    const counts = albumCounts[album.id];
+    const pCount = counts ? counts.photos : album.photoCount || 0;
+    const vCount = counts ? counts.videos : 0;
+    if (vCount > 0 && pCount > 0) {
+      return `${pCount} foto’s · ${vCount} ${vCount === 1 ? 'filmpje' : 'filmpjes'}`;
+    }
+    if (vCount > 0) {
+      return `${vCount} ${vCount === 1 ? 'filmpje' : 'filmpjes'}`;
+    }
+    return `${pCount} foto’s`;
+  };
+
   const handleFilePicked = (file?: File | null) => {
     if (!file) return;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -145,6 +183,9 @@ export function PhotosPage() {
     setSelectedFile(null);
     setPreviewUrl('');
     setCaption('');
+    setVideoUrlInput('');
+    setDurationLabel('');
+    setUploadMode('photo');
     setUploadModalOpen(false);
   };
 
@@ -174,9 +215,38 @@ export function PhotosPage() {
     }
   };
 
-  const handleUploadPhoto = async (e: React.FormEvent) => {
+  const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !activeAlbum || !selectedFile) {
+    if (!user || !activeAlbum) return;
+
+    if (uploadMode === 'video') {
+      if (!parsedVideo) {
+        toast('Plak eerst een geldige link van YouTube, Google Drive, Vimeo of .mp4.', 'error');
+        return;
+      }
+      setUploading(true);
+      try {
+        await addVideoToAlbum({
+          albumId: activeAlbum.id,
+          videoUrl: parsedVideo.sourceUrl,
+          videoProvider: parsedVideo.provider,
+          thumbnailUrl: parsedVideo.thumbnailUrl,
+          caption: caption.trim(),
+          durationLabel: durationLabel.trim(),
+          uploadedByUid: user.uid,
+          uploadedByName: displayName,
+        });
+        toast('Filmpje toegevoegd aan het album.', 'success');
+        resetUploadModal();
+      } catch (err) {
+        toast(err instanceof Error ? err.message : 'Toevoegen mislukt.', 'error');
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
+
+    if (!selectedFile) {
       toast('Kies eerst een foto of maak een foto met je camera.', 'error');
       return;
     }
@@ -201,14 +271,17 @@ export function PhotosPage() {
 
   const handleDeletePhoto = async () => {
     if (!deletePhotoTarget || !user) return;
+    const isVideo = deletePhotoTarget.mediaType === 'video';
     await moveToTrashAndDelete({
       entityType: 'photos',
       collectionName: 'photos',
       originalId: deletePhotoTarget.id,
-      label: deletePhotoTarget.caption || 'Foto',
+      label: deletePhotoTarget.caption || (isVideo ? 'Filmpje' : 'Foto'),
       data: {
         albumId: deletePhotoTarget.albumId,
         caption: deletePhotoTarget.caption || '',
+        mediaType: deletePhotoTarget.mediaType || 'photo',
+        videoUrl: deletePhotoTarget.videoUrl || '',
         uploadedByName: deletePhotoTarget.uploadedByName,
       },
       deletedByUid: user.uid,
@@ -225,7 +298,7 @@ export function PhotosPage() {
     }
     setLightboxPhoto(null);
     setDeletePhotoTarget(null);
-    toast('Foto verwijderd.', 'success');
+    toast(isVideo ? 'Filmpje verwijderd.' : 'Foto verwijderd.', 'success');
   };
 
   const handleDeleteAlbum = async () => {
@@ -245,6 +318,18 @@ export function PhotosPage() {
     toast('Album verwijderd.', 'success');
   };
 
+  const lightboxIsVideo = lightboxPhoto?.mediaType === 'video';
+  const lightboxParsedVideo = useMemo(
+    () => (lightboxIsVideo ? parseVideoEmbed(lightboxPhoto?.videoUrl) : null),
+    [lightboxIsVideo, lightboxPhoto?.videoUrl],
+  );
+  const lightboxExternalUrl =
+    lightboxParsedVideo?.sourceUrl && isSafeHttpUrl(lightboxParsedVideo.sourceUrl)
+      ? lightboxParsedVideo.sourceUrl
+      : lightboxPhoto?.videoUrl && isSafeHttpUrl(lightboxPhoto.videoUrl)
+        ? lightboxPhoto.videoUrl
+        : '';
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -253,7 +338,7 @@ export function PhotosPage() {
           activeAlbum
             ? activeAlbum.description || `Album door ${activeAlbum.createdByName}`
             : siteConfig.pageDescriptions?.photos ||
-              'Onze gezamenlijke albums, herinneringen en reacties.'
+              'Onze gezamenlijke albums, foto’s, lange filmpjes en reacties.'
         }
         action={
           activeAlbum ? (
@@ -272,7 +357,7 @@ export function PhotosPage() {
                 className="liquid-btn-primary h-9 px-3.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Upload className="h-3.5 w-3.5" />
-                <span>Foto</span>
+                <span>Toevoegen</span>
               </button>
             </div>
           ) : isAdmin ? (
@@ -296,7 +381,7 @@ export function PhotosPage() {
             description={
               isAdmin
                 ? 'Maak het eerste album aan of stel een activiteit vast in de Activiteitenplanner.'
-                : 'Alleen beheerders kunnen nieuwe albums aanmaken. Daarna kan iedereen foto’s toevoegen.'
+                : 'Alleen beheerders kunnen nieuwe albums aanmaken. Daarna kan iedereen foto’s en filmpjes toevoegen.'
             }
             actionLabel={isAdmin ? 'Eerste album aanmaken' : undefined}
             onAction={isAdmin ? () => setAlbumModalOpen(true) : undefined}
@@ -327,7 +412,7 @@ export function PhotosPage() {
                         {album.title}
                       </span>
                       <span className="text-xs text-[#CFDCE9] whitespace-nowrap tabular-nums">
-                        {album.photoCount || 0} foto’s
+                        {formatAlbumCount(album)}
                       </span>
                     </div>
                   </button>
@@ -368,32 +453,62 @@ export function PhotosPage() {
             <EmptyState
               icon={Upload}
               title="Dit album is nog leeg"
-              description="Kies een foto uit je fotobibliotheek of maak er direct een met je camera."
-              actionLabel="Foto toevoegen"
+              description="Voeg foto’s toe uit je bibliotheek of deel een kort of lang filmpje via YouTube of Google Drive."
+              actionLabel="Foto of filmpje toevoegen"
               onAction={() => setUploadModalOpen(true)}
             />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {albumPhotos.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setLightboxPhoto(p)}
-                  className="group relative aspect-square rounded-2xl overflow-hidden bg-[#0D1626] border border-white/[0.08] text-left cursor-pointer"
-                >
-                  <img
-                    src={safeImageSrc(p.imageUrl)}
-                    alt={p.caption || 'Groepsfoto'}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
-                  />
-                  {p.caption && (
-                    <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-[#09101C]/88 to-transparent">
-                      <p className="text-[11.5px] text-[#F2F6FA] truncate">{p.caption}</p>
-                    </div>
-                  )}
-                </button>
-              ))}
+              {albumPhotos.map((p) => {
+                const isVideo = p.mediaType === 'video';
+                const thumbSrc = safeImageSrc(p.imageUrl);
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setLightboxPhoto(p)}
+                    className="group relative aspect-square rounded-2xl overflow-hidden bg-[#0D1626] border border-white/[0.08] text-left cursor-pointer"
+                  >
+                    {thumbSrc ? (
+                      <img
+                        src={thumbSrc}
+                        alt={p.caption || (isVideo ? 'Filmpje' : 'Groepsfoto')}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="h-full w-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0F1E34] to-[#08101C] px-2 text-center">
+                        <span className="h-11 w-11 rounded-full bg-[#7FB3D5]/18 border border-[#7FB3D5]/35 flex items-center justify-center text-[#F2F6FA]">
+                          <Play className="h-5 w-5 fill-current ml-0.5" />
+                        </span>
+                        <span className="text-[11px] font-medium text-[#B0C1D4] truncate max-w-full">
+                          {getVideoProviderLabel(p.videoProvider)}
+                        </span>
+                      </div>
+                    )}
+
+                    {isVideo && thumbSrc && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#09101C]/28 group-hover:bg-[#09101C]/18 transition-colors">
+                        <span className="h-11 w-11 rounded-full bg-[#09101C]/72 border border-white/25 backdrop-blur-sm flex items-center justify-center text-[#F2F6FA] shadow-lg">
+                          <Play className="h-5 w-5 fill-current ml-0.5" />
+                        </span>
+                      </div>
+                    )}
+
+                    {isVideo && p.durationLabel && (
+                      <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-[#09101C]/80 border border-white/15 text-[10.5px] font-medium text-[#F2F6FA] tabular-nums">
+                        {p.durationLabel}
+                      </span>
+                    )}
+
+                    {p.caption && (
+                      <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-[#09101C]/90 to-transparent">
+                        <p className="text-[11.5px] text-[#F2F6FA] truncate">{p.caption}</p>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           )}
 
@@ -465,74 +580,196 @@ export function PhotosPage() {
         </form>
       </ModalShell>
 
-      {/* Upload Photo Modal — iPhone Safari-safe native label-linked file inputs */}
+      {/* Upload Photo or Add Long Video Modal */}
       <ModalShell
         open={uploadModalOpen}
-        title="Foto toevoegen"
-        subtitle="Kies uit je fotobibliotheek of maak direct een nieuwe foto."
+        title={uploadMode === 'video' ? 'Filmpje toevoegen' : 'Foto toevoegen'}
+        subtitle={
+          uploadMode === 'video'
+            ? 'Deel korte en lange filmpjes in HD zonder bestandslimiet.'
+            : 'Kies uit je fotobibliotheek of maak direct een nieuwe foto.'
+        }
         onClose={resetUploadModal}
       >
-        <form onSubmit={handleUploadPhoto} className="space-y-4">
-          {/* Two clear mobile-first buttons linked directly via htmlFor to sr-only inputs */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <label
-              htmlFor="photo-library-input"
-              className="glass-subtile hover:bg-white/[0.08] rounded-2xl p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors"
+        <form onSubmit={handleUploadSubmit} className="space-y-4">
+          {/* Clean 2-tab switcher */}
+          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+            <button
+              type="button"
+              onClick={() => setUploadMode('photo')}
+              className={`h-9 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                uploadMode === 'photo'
+                  ? 'bg-[#7FB3D5]/22 text-[#F2F6FA] border border-[#7FB3D5]/35'
+                  : 'text-[#98A9BE] hover:text-[#F2F6FA]'
+              }`}
             >
-              <ImagePlus className="h-6 w-6 text-[#7FB3D5]" />
-              <span className="text-xs font-medium text-[#F2F6FA]">Foto kiezen</span>
-              <input
-                id="photo-library-input"
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  handleFilePicked(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-                className="sr-only"
-              />
-            </label>
-
-            <label
-              htmlFor="photo-camera-input"
-              className="glass-subtile hover:bg-white/[0.08] rounded-2xl p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors"
+              <ImagePlus className="h-3.5 w-3.5" />
+              <span>Foto</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setUploadMode('video')}
+              className={`h-9 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                uploadMode === 'video'
+                  ? 'bg-[#7FB3D5]/22 text-[#F2F6FA] border border-[#7FB3D5]/35'
+                  : 'text-[#98A9BE] hover:text-[#F2F6FA]'
+              }`}
             >
-              <Camera className="h-6 w-6 text-[#7FB3D5]" />
-              <span className="text-xs font-medium text-[#F2F6FA]">Foto maken</span>
-              <input
-                id="photo-camera-input"
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={(e) => {
-                  handleFilePicked(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-                className="sr-only"
-              />
-            </label>
+              <Film className="h-3.5 w-3.5" />
+              <span>Filmpje</span>
+            </button>
           </div>
 
-          {/* Live preview */}
-          {previewUrl && (
-            <div className="relative rounded-2xl overflow-hidden border border-white/[0.1] bg-[#09101C]">
-              <img
-                src={previewUrl}
-                alt="Voorbeeld van gekozen foto"
-                className="w-full max-h-60 object-contain"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  URL.revokeObjectURL(previewUrl);
-                  setPreviewUrl('');
-                  setSelectedFile(null);
-                }}
-                aria-label="Gekozen foto wissen"
-                className="absolute top-2 right-2 h-8 w-8 rounded-full bg-[#09101C]/80 border border-white/15 text-[#F2F6FA] flex items-center justify-center cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
+          {uploadMode === 'photo' ? (
+            <>
+              {/* Two clear mobile-first buttons linked directly via htmlFor to sr-only inputs */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <label
+                  htmlFor="photo-library-input"
+                  className="glass-subtile hover:bg-white/[0.08] rounded-2xl p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors"
+                >
+                  <ImagePlus className="h-6 w-6 text-[#7FB3D5]" />
+                  <span className="text-xs font-medium text-[#F2F6FA]">Foto kiezen</span>
+                  <input
+                    id="photo-library-input"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      handleFilePicked(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                    className="sr-only"
+                  />
+                </label>
+
+                <label
+                  htmlFor="photo-camera-input"
+                  className="glass-subtile hover:bg-white/[0.08] rounded-2xl p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors"
+                >
+                  <Camera className="h-6 w-6 text-[#7FB3D5]" />
+                  <span className="text-xs font-medium text-[#F2F6FA]">Foto maken</span>
+                  <input
+                    id="photo-camera-input"
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => {
+                      handleFilePicked(e.target.files?.[0]);
+                      e.target.value = '';
+                    }}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
+
+              {/* Live preview */}
+              {previewUrl && (
+                <div className="relative rounded-2xl overflow-hidden border border-white/[0.1] bg-[#09101C]">
+                  <img
+                    src={previewUrl}
+                    alt="Voorbeeld van gekozen foto"
+                    className="w-full max-h-60 object-contain"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      URL.revokeObjectURL(previewUrl);
+                      setPreviewUrl('');
+                      setSelectedFile(null);
+                    }}
+                    aria-label="Gekozen foto wissen"
+                    className="absolute top-2 right-2 h-8 w-8 rounded-full bg-[#09101C]/80 border border-white/15 text-[#F2F6FA] flex items-center justify-center cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="space-y-3">
+              <div className="glass-subtile rounded-2xl p-3 text-xs text-[#B0C1D4] leading-relaxed">
+                Upload je filmpje (kort of lang, ook 15+ min, zonder bestandsgrootte-limiet) gratis
+                in HD op <strong className="text-[#F2F6FA] font-medium">YouTube</strong> (zet op{' '}
+                <em>Verborgen</em> zodat alleen de groep hem ziet) of{' '}
+                <strong className="text-[#F2F6FA] font-medium">Google Drive</strong> (zet op{' '}
+                <em>Iedereen met de link kan bekijken</em>) en plak de link hieronder. Vimeo en
+                directe .mp4-links werken ook.
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="video-url-input" className="text-xs font-medium text-[#98A9BE]">
+                  Videolink
+                </label>
+                <div className="relative">
+                  <Link2 className="h-4 w-4 text-[#728499] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="video-url-input"
+                    type="url"
+                    inputMode="url"
+                    maxLength={1000}
+                    value={videoUrlInput}
+                    onChange={(e) => setVideoUrlInput(e.target.value)}
+                    placeholder="https://youtu.be/... of drive.google.com/..."
+                    className="glass-input w-full h-11 rounded-xl pl-9 pr-3.5 text-sm"
+                  />
+                </div>
+                {videoUrlInput.trim() && !parsedVideo && (
+                  <p className="text-[11.5px] text-amber-300/90 pt-0.5">
+                    Plak een geldige link van YouTube, Google Drive, Vimeo of een directe .mp4-link.
+                  </p>
+                )}
+              </div>
+
+              {parsedVideo && (
+                <div className="rounded-2xl overflow-hidden border border-white/[0.1] bg-[#09101C]">
+                  {parsedVideo.thumbnailUrl ? (
+                    <div className="relative aspect-video">
+                      <img
+                        src={parsedVideo.thumbnailUrl}
+                        alt="Voorbeeld van filmpje"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-[#09101C]/25 flex items-center justify-center">
+                        <span className="h-12 w-12 rounded-full bg-[#09101C]/75 border border-white/25 flex items-center justify-center text-[#F2F6FA]">
+                          <Play className="h-5 w-5 fill-current ml-0.5" />
+                        </span>
+                      </div>
+                    </div>
+                  ) : parsedVideo.provider === 'direct' ? (
+                    <video
+                      src={parsedVideo.embedUrl}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      className="w-full aspect-video bg-black"
+                    />
+                  ) : (
+                    <div className="p-3.5 flex items-center gap-2.5 text-xs text-[#CFDCE9]">
+                      <Film className="h-4 w-4 text-[#7FB3D5] shrink-0" />
+                      <span>
+                        Geldige {getVideoProviderLabel(parsedVideo.provider)}-link herkend. Het
+                        filmpje speelt direct af in het album.
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <label htmlFor="video-duration" className="text-xs font-medium text-[#98A9BE]">
+                  Duur (optioneel)
+                </label>
+                <input
+                  id="video-duration"
+                  type="text"
+                  maxLength={20}
+                  value={durationLabel}
+                  onChange={(e) => setDurationLabel(e.target.value)}
+                  placeholder="Bijv. 18 min"
+                  className="glass-input w-full h-11 rounded-xl px-3.5 text-sm"
+                />
+              </div>
             </div>
           )}
 
@@ -546,7 +783,9 @@ export function PhotosPage() {
               maxLength={240}
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              placeholder="Leuke herinnering..."
+              placeholder={
+                uploadMode === 'video' ? 'Bijv. Aftermovie weekendje weg...' : 'Leuke herinnering...'
+              }
               className="glass-input w-full h-11 rounded-xl px-3.5 text-sm"
             />
           </div>
@@ -561,16 +800,20 @@ export function PhotosPage() {
             </button>
             <button
               type="submit"
-              disabled={uploading || !selectedFile}
+              disabled={uploading || (uploadMode === 'photo' ? !selectedFile : !parsedVideo)}
               className="liquid-btn-primary h-10 px-5 rounded-xl text-sm font-medium disabled:opacity-50"
             >
-              {uploading ? 'Uploaden...' : 'Plaatsen'}
+              {uploading
+                ? 'Bezig...'
+                : uploadMode === 'video'
+                  ? 'Filmpje plaatsen'
+                  : 'Plaatsen'}
             </button>
           </div>
         </form>
       </ModalShell>
 
-      {/* Lightbox with comments (portaled to body so it never clips) */}
+      {/* Lightbox with inline video player or photo + comments (portaled to body so it never clips) */}
       {lightboxPhoto && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-[70] bg-[#060B14]/94 backdrop-blur-xl overflow-y-auto overscroll-contain p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-6 animate-backdrop-in"
@@ -590,14 +833,41 @@ export function PhotosPage() {
               </button>
             </div>
 
-            <div className="flex justify-center">
-              <img
-                src={safeImageSrc(lightboxPhoto.imageUrl)}
-                alt={lightboxPhoto.caption || 'Groepsfoto'}
-                referrerPolicy="no-referrer"
-                className="max-h-[62dvh] w-auto max-w-full rounded-2xl object-contain"
-              />
-            </div>
+            {lightboxIsVideo ? (
+              <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/[0.1]">
+                {lightboxParsedVideo?.provider === 'direct' ? (
+                  <video
+                    src={lightboxParsedVideo.embedUrl}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full bg-black"
+                  />
+                ) : lightboxParsedVideo ? (
+                  <iframe
+                    src={lightboxParsedVideo.embedUrl}
+                    title={lightboxPhoto.caption || 'Groepsfilmpje'}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                    allowFullScreen
+                    className="w-full h-full border-0"
+                  />
+                ) : (
+                  <div className="h-full w-full flex flex-col items-center justify-center gap-2 p-6 text-center text-sm text-[#98A9BE]">
+                    <Film className="h-8 w-8 text-[#7FB3D5]" />
+                    <p>Dit filmpje kan niet direct worden ingesloten. Open hem via de knop hieronder.</p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex justify-center">
+                <img
+                  src={safeImageSrc(lightboxPhoto.imageUrl)}
+                  alt={lightboxPhoto.caption || 'Groepsfoto'}
+                  referrerPolicy="no-referrer"
+                  className="max-h-[62dvh] w-auto max-w-full rounded-2xl object-contain"
+                />
+              </div>
+            )}
 
             <div className="glass-panel rounded-[22px] p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -608,17 +878,34 @@ export function PhotosPage() {
                   <p className="text-xs text-[#98A9BE]">
                     Door {lightboxPhoto.uploadedByName} ·{' '}
                     {formatRelativeDutch(lightboxPhoto.createdAt)}
+                    {lightboxIsVideo && lightboxPhoto.durationLabel
+                      ? ` · ${lightboxPhoto.durationLabel}`
+                      : ''}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleSaveToPhotos(lightboxPhoto)}
-                    className="liquid-btn-ghost h-9 px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Download className="h-3.5 w-3.5 text-[#7FB3D5]" />
-                    <span>Bewaar in Foto’s</span>
-                  </button>
+                  {lightboxIsVideo ? (
+                    lightboxExternalUrl && (
+                      <a
+                        href={lightboxExternalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="liquid-btn-ghost h-9 px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 text-[#7FB3D5]" />
+                        <span>Open in {getVideoProviderLabel(lightboxPhoto.videoProvider)}</span>
+                      </a>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleSaveToPhotos(lightboxPhoto)}
+                      className="liquid-btn-ghost h-9 px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="h-3.5 w-3.5 text-[#7FB3D5]" />
+                      <span>Bewaar in Foto’s</span>
+                    </button>
+                  )}
                   {(isAdmin || lightboxPhoto.uploadedByUid === user?.uid) && (
                     <button
                       type="button"
@@ -635,9 +922,11 @@ export function PhotosPage() {
               <CommentsSection
                 entityType="photo"
                 entityId={lightboxPhoto.id}
-                label="Reacties op deze foto"
-                placeholder="Reageer op deze foto..."
-                notifyTitle={`Reactie op een foto`}
+                label={lightboxIsVideo ? 'Reacties op dit filmpje' : 'Reacties op deze foto'}
+                placeholder={
+                  lightboxIsVideo ? 'Reageer op dit filmpje...' : 'Reageer op deze foto...'
+                }
+                notifyTitle={lightboxIsVideo ? 'Reactie op een filmpje' : 'Reactie op een foto'}
                 notifyPage="photos"
                 defaultOpen
               />
@@ -649,8 +938,12 @@ export function PhotosPage() {
 
       <ConfirmModal
         open={Boolean(deletePhotoTarget)}
-        title="Foto verwijderen"
-        description="Weet je zeker dat je deze foto wilt verwijderen?"
+        title={deletePhotoTarget?.mediaType === 'video' ? 'Filmpje verwijderen' : 'Foto verwijderen'}
+        description={
+          deletePhotoTarget?.mediaType === 'video'
+            ? 'Weet je zeker dat je dit filmpje uit het album wilt verwijderen?'
+            : 'Weet je zeker dat je deze foto wilt verwijderen?'
+        }
         onConfirm={handleDeletePhoto}
         onCancel={() => setDeletePhotoTarget(null)}
       />

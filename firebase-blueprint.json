@@ -187,17 +187,21 @@
     },
     "Photo": {
       "title": "Photo",
-      "description": "Geüploade foto in een Fotoboek-album.",
+      "description": "Geüploade foto of gedeeld filmpje in een Fotoboek-album.",
       "type": "object",
       "properties": {
         "albumId": { "type": "string", "maxLength": 128 },
         "caption": { "type": "string", "maxLength": 240 },
         "imageUrl": { "type": "string", "maxLength": 650000 },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "videoUrl": { "type": "string", "maxLength": 1000 },
+        "videoProvider": { "type": "string", "enum": ["youtube", "drive", "vimeo", "direct"] },
+        "durationLabel": { "type": "string", "maxLength": 20 },
         "uploadedByUid": { "type": "string", "maxLength": 128 },
         "uploadedByName": { "type": "string", "maxLength": 60 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["albumId", "imageUrl", "uploadedByUid", "uploadedByName"]
+      "required": ["albumId", "uploadedByUid", "uploadedByName"]
     },
     "DailyPrompt": {
       "title": "DailyPrompt",

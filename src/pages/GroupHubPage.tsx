@@ -9,6 +9,7 @@ import {
   MapPin,
   MessageCircle,
   Plus,
+  Play,
   Repeat,
   Wallet,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ import {
   formatChatTimestamp,
   formatCurrency,
   formatDutchShortDate,
+  getVideoProviderLabel,
   isMeetupExpired,
   safeImageSrc,
 } from '../lib/helpers';
@@ -68,7 +70,8 @@ export function GroupHubPage() {
     : null;
   const myHomePhotoSrc = myHomePhoto ? safeImageSrc(myHomePhoto.imageUrl) : '';
 
-  const latestPhoto = recentPhotos[0] || null;
+  const latestPhoto =
+    photos.find((p) => p.mediaType !== 'video' && Boolean(safeImageSrc(p.imageUrl))) || null;
   const latestPhotoSrc = latestPhoto ? safeImageSrc(latestPhoto.imageUrl) : '';
 
   const heroPhotoSrc = myHomePhotoSrc || latestPhotoSrc;
@@ -331,13 +334,17 @@ export function GroupHubPage() {
         </section>
       </div>
 
-      {/* Recente foto's strip */}
+      {/* Recente foto's & filmpjes strip */}
       {recentPhotos.length > 0 && (
         <section className="glass-panel rounded-[22px] p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Images className="h-4 w-4 text-[#7FB3D5]" />
-              <h2 className="text-[14px] font-semibold text-[#F2F6FA]">Recente foto’s</h2>
+              <h2 className="text-[14px] font-semibold text-[#F2F6FA]">
+                {recentPhotos.some((p) => p.mediaType === 'video')
+                  ? 'Recente media'
+                  : 'Recente foto’s'}
+              </h2>
             </div>
             <button
               type="button"
@@ -349,21 +356,41 @@ export function GroupHubPage() {
             </button>
           </div>
           <div className="grid grid-cols-4 gap-2">
-            {recentPhotos.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setActivePage('photos', p.albumId)}
-                className="aspect-square rounded-xl overflow-hidden bg-black/25 border border-white/[0.08] cursor-pointer hover:opacity-90 transition-opacity"
-              >
-                <img
-                  src={safeImageSrc(p.imageUrl)}
-                  alt={p.caption || 'Groepsfoto'}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-              </button>
-            ))}
+            {recentPhotos.map((p) => {
+              const isVideo = p.mediaType === 'video';
+              const thumbSrc = safeImageSrc(p.imageUrl);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setActivePage('photos', p.albumId)}
+                  className="relative aspect-square rounded-xl overflow-hidden bg-[#0D1626] border border-white/[0.08] cursor-pointer hover:opacity-90 transition-opacity"
+                >
+                  {thumbSrc ? (
+                    <img
+                      src={thumbSrc}
+                      alt={p.caption || (isVideo ? 'Filmpje' : 'Groepsfoto')}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="h-full w-full flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-[#0F1E34] to-[#08101C]">
+                      <Play className="h-4 w-4 text-[#7FB3D5] fill-current ml-0.5" />
+                      <span className="text-[9.5px] text-[#98A9BE] truncate max-w-[90%]">
+                        {getVideoProviderLabel(p.videoProvider)}
+                      </span>
+                    </div>
+                  )}
+                  {isVideo && thumbSrc && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-[#09101C]/28">
+                      <span className="h-7 w-7 rounded-full bg-[#09101C]/75 border border-white/25 flex items-center justify-center text-[#F2F6FA]">
+                        <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+                      </span>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </section>
       )}

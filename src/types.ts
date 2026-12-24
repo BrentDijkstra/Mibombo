@@ -154,11 +154,17 @@ export interface Album {
   updatedAt?: string;
 }
 
+export type VideoProvider = 'youtube' | 'drive' | 'vimeo' | 'direct';
+
 export interface Photo {
   id: string;
   albumId: string;
   caption?: string;
   imageUrl: string;
+  mediaType?: 'photo' | 'video';
+  videoUrl?: string;
+  videoProvider?: VideoProvider;
+  durationLabel?: string;
   uploadedByUid: string;
   uploadedByName: string;
   createdAt?: string;
