@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Calm Slate-Blue Liquid Glass Palette */
+  --color-navy-950: #09101C;
+  --color-navy-900: #0D1626;
+  --color-navy-850: #121E32;
+  --color-navy-800: #182740;
+  --color-navy-700: #243754;
+  --color-slate-accent: #7FB3D5;
+  --color-teal-subtle: #6FB5AE;
+  --color-ink-primary: #F2F6FA;
+  --color-ink-muted: #98A9BE;
+}
+
+@layer base {
+  html {
+    background-color: #09101C;
+    color: #F2F6FA;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #09101C;
+    background-image:
+      radial-gradient(ellipse 70% 45% at 15% 0%, rgba(92, 134, 178, 0.14), transparent 70%),
+      radial-gradient(ellipse 65% 45% at 88% 12%, rgba(84, 128, 168, 0.12), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(76, 122, 148, 0.1), transparent 72%),
+      linear-gradient(180deg, #0B1322 0%, #09101C 52%, #0C1524 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #7FB3D5;
+  }
+}
+
+/* Soft, understated atmospheric backdrop (no neon orbs) */
+.liquid-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.liquid-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  opacity: 0.22;
+}
+
+.liquid-orb-teal {
+  width: 34rem;
+  height: 34rem;
+  top: -12rem;
+  right: -8rem;
+  background: radial-gradient(circle, rgba(111, 181, 174, 0.52) 0%, transparent 72%);
+}
+
+.liquid-orb-blue {
+  width: 38rem;
+  height: 38rem;
+  bottom: -14rem;
+  left: -10rem;
+  background: radial-gradient(circle, rgba(96, 138, 188, 0.55) 0%, transparent 74%);
+}
+
+.liquid-orb-cyan {
+  width: 28rem;
+  height: 28rem;
+  top: 40%;
+  left: 36%;
+  opacity: 0.1;
+  background: radial-gradient(circle, rgba(127, 179, 213, 0.48) 0%, transparent 72%);
+}
+
+/* Primary Liquid Glass Surface — calm, clear depth, fine border */
+.glass-panel {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.068) 0%,
+    rgba(22, 36, 58, 0.46) 55%,
+    rgba(13, 22, 38, 0.54) 100%
+  );
+  backdrop-filter: blur(28px) saturate(135%);
+  -webkit-backdrop-filter: blur(28px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 32px -18px rgba(0, 4, 12, 0.55);
+}
+
+/* Softly elevated Liquid Glass surface for key cards (no neon rim) */
+.glass-panel-luminous {
+  background: linear-gradient(
+    150deg,
+    rgba(148, 184, 214, 0.11) 0%,
+    rgba(26, 44, 70, 0.5) 48%,
+    rgba(13, 22, 38, 0.62) 100%
+  );
+  backdrop-filter: blur(32px) saturate(145%);
+  -webkit-backdrop-filter: blur(32px) saturate(145%);
+  border: 1px solid rgba(186, 212, 236, 0.19);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 16px 40px -20px rgba(0, 6, 18, 0.6);
+}
+
+.glass-panel-hover {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.glass-panel-hover:hover {
+  border-color: rgba(186, 212, 236, 0.24);
+}
+
+/* Nested subtle row/tile inside a glass card */
+.glass-subtile {
+  background: rgba(255, 255, 255, 0.038);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.glass-subtile:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Inputs */
+.glass-input {
+  background: rgba(7, 13, 24, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F2F6FA;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.glass-input::placeholder {
+  color: rgba(152, 169, 190, 0.58);
+}
+
+.glass-input:focus {
+  outline: none;
+  background: rgba(10, 18, 32, 0.62);
+  border-color: rgba(127, 179, 213, 0.6);
+  box-shadow: 0 0 0 3px rgba(127, 179, 213, 0.14);
+}
+
+/* Top header bar */
+.glass-nav {
+  background: rgba(11, 19, 34, 0.68);
+  backdrop-filter: blur(28px) saturate(145%);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Floating bottom Liquid Glass pill navigation */
+.glass-pill-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 44, 68, 0.68) 0%,
+    rgba(11, 19, 34, 0.78) 100%
+  );
+  backdrop-filter: blur(32px) saturate(155%);
+  -webkit-backdrop-filter: blur(32px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 36px -14px rgba(0, 4, 14, 0.72);
+}
+
+/* Calm slate-blue primary button (no neon glow) */
+.liquid-btn-primary {
+  background: linear-gradient(180deg, #87B9DB 0%, #6398BE 100%);
+  color: #07101C;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 6px 18px -10px rgba(72, 126, 168, 0.55);
+  transition: filter 150ms ease, background-color 150ms ease, transform 120ms ease;
+}
+
+.liquid-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.liquid-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Quiet secondary glass button */
+.liquid-btn-ghost {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #E7EEF6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.liquid-btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.095);
+  border-color: rgba(186, 212, 236, 0.24);
+}
+
+.liquid-btn-ghost:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Calm selected day pill in calendar */
+.liquid-day-selected {
+  background: linear-gradient(180deg, #88B9DA 0%, #6398BE 100%);
+  color: #07101C;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    0 4px 12px -4px rgba(90, 148, 192, 0.45);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0.7;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sheet-up {
+  animation: sheetUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-backdrop-in {
+  animation: backdropIn 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .animate-sheet-up,
+  .animate-backdrop-in {
+    animation: none;
+  }
+  .liquid-btn-primary:active:not(:disabled),
+  .liquid-btn-ghost:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Subtle glass scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(152, 169, 190, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(152, 169, 190, 0.36);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Dark select options */
+select option {
+  background-color: #0D1626;
+  color: #F2F6FA;
+}

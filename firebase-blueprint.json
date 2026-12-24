@@ -1,0 +1,417 @@
+{
+  "entities": {
+    "Member": {
+      "title": "Member",
+      "description": "Publiek groepslidprofiel binnen Mibombo Connect (zonder e-mailadres/PII). Exact 9 toegestane slots.",
+      "type": "object",
+      "properties": {
+        "memberKey": { "type": "string", "enum": ["brent", "luc", "sven", "niels", "juley", "ties", "erik", "jasper", "roy"] },
+        "name": { "type": "string", "maxLength": 40 },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "isAdmin": { "type": "boolean" },
+        "photoUrl": { "type": "string", "maxLength": 350000 },
+        "bio": { "type": "string", "maxLength": 280 },
+        "birthdayDay": { "type": "integer" },
+        "birthdayMonth": { "type": "integer" },
+        "claimed": { "type": "boolean" },
+        "claimedUid": { "type": "string", "maxLength": 128 },
+        "onboardingCompleted": { "type": "boolean" },
+        "recurringAvailability": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberKey", "name", "displayName", "role", "isAdmin", "claimed"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Afgeschermde persoonsgegevens (PII) en meldingsvoorkeuren per gebruiker.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "memberKey": { "type": "string", "enum": ["brent", "luc", "sven", "niels", "juley", "ties", "erik", "jasper", "roy"] },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "notificationPrefs": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "memberKey", "role"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-side bron van waarheid voor hoofdbeheerders (uitsluitend Brent en Luc).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "memberKey": { "type": "string", "enum": ["brent", "luc"] },
+        "email": { "type": "string", "maxLength": 254 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "memberKey", "email"]
+    },
+    "Invite": {
+      "title": "Invite",
+      "description": "Persoonlijke eenmalige uitnodigingslink voor één van de 9 groepsleden.",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "maxLength": 128 },
+        "memberKey": { "type": "string", "enum": ["brent", "luc", "sven", "niels", "juley", "ties", "erik", "jasper", "roy"] },
+        "memberName": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "status": { "type": "string", "enum": ["open", "used", "revoked"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "usedByUid": { "type": "string", "maxLength": 128 },
+        "usedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "memberKey", "memberName", "role", "status", "createdByUid"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Door beheerders bewerkbare website-instellingen, teksten en navigatie.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string", "maxLength": 80 },
+        "slogan": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 260 },
+        "logoUrl": { "type": "string", "maxLength": 350000 },
+        "announcement": { "type": "string", "maxLength": 400 },
+        "navLabels": { "type": "object" },
+        "navOrder": { "type": "array" },
+        "pageTitles": { "type": "object" },
+        "pageDescriptions": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appName", "slogan"]
+    },
+    "Meetup": {
+      "title": "Meetup",
+      "description": "Kleine afspraak in de Afspreekplanner (verdwijnt 4 uur na geplande tijd).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "scheduledAt": { "type": "string", "maxLength": 64 },
+        "organizerAttending": { "type": "boolean" },
+        "creatorUid": { "type": "string", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 60 },
+        "responses": { "type": "object" },
+        "status": { "type": "string", "enum": ["active", "confirmed", "cancelled"] },
+        "actualAttendees": { "type": "array" },
+        "pollId": { "type": "string", "maxLength": 128 },
+        "locationName": { "type": "string", "maxLength": 160 },
+        "locationAddress": { "type": "string", "maxLength": 240 },
+        "locationLat": { "type": "number" },
+        "locationLng": { "type": "number" },
+        "locationPlaceId": { "type": "string", "maxLength": 256 },
+        "recurrenceSeriesId": { "type": "string", "maxLength": 128 },
+        "recurrenceRule": { "type": "string", "enum": ["none", "daily", "weekly", "biweekly", "monthly"] },
+        "recurrenceCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "scheduledAt", "organizerAttending", "creatorUid", "creatorName", "status"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Grote activiteit in de Activiteitenplanner met stemming, vaststelling en koppelingen.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "proposedDate": { "type": "string", "maxLength": 120 },
+        "finalDate": { "type": "string", "maxLength": 64 },
+        "estimatedCost": { "type": "number" },
+        "locationName": { "type": "string", "maxLength": 160 },
+        "locationAddress": { "type": "string", "maxLength": 240 },
+        "extraInfo": { "type": "string", "maxLength": 600 },
+        "decisionMode": { "type": "string", "enum": ["majority", "admin"] },
+        "votingEndsAt": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["voting", "approved", "rejected", "extended"] },
+        "votes": { "type": "object" },
+        "participation": { "type": "object" },
+        "albumId": { "type": "string", "maxLength": 128 },
+        "potRequestId": { "type": "string", "maxLength": 128 },
+        "creatorUid": { "type": "string", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "decisionMode", "votingEndsAt", "status", "creatorUid", "creatorName"]
+    },
+    "Idea": {
+      "title": "Idea",
+      "description": "Idee op de Ideeënmuur met likes, status en subcollectie voor reacties.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["nieuw", "in_bespreking", "opgepakt", "uitgevoerd", "afgewezen"] },
+        "likes": { "type": "object" },
+        "commentCount": { "type": "integer" },
+        "creatorUid": { "type": "string", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "status", "creatorUid", "creatorName"]
+    },
+    "IdeaComment": {
+      "title": "IdeaComment",
+      "description": "Reactie onder een idee.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 500 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "authorUid", "authorName"]
+    },
+    "Album": {
+      "title": "Album",
+      "description": "Fotoboek-album (aanmaken door Brent/Luc of automatisch bij vastgestelde activiteit).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "coverUrl": { "type": "string", "maxLength": 350000 },
+        "activityId": { "type": "string", "maxLength": 128 },
+        "photoCount": { "type": "integer" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "createdByUid", "createdByName"]
+    },
+    "Photo": {
+      "title": "Photo",
+      "description": "Geüploade foto in een Fotoboek-album.",
+      "type": "object",
+      "properties": {
+        "albumId": { "type": "string", "maxLength": 128 },
+        "caption": { "type": "string", "maxLength": 240 },
+        "imageUrl": { "type": "string", "maxLength": 650000 },
+        "uploadedByUid": { "type": "string", "maxLength": 128 },
+        "uploadedByName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["albumId", "imageUrl", "uploadedByUid", "uploadedByName"]
+    },
+    "DailyPrompt": {
+      "title": "DailyPrompt",
+      "description": "Dagelijkse stelling of opdracht in Groepsstatistieken.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "type": { "type": "string", "enum": ["statement", "challenge"] },
+        "text": { "type": "string", "maxLength": 300 },
+        "votes": { "type": "object" },
+        "submissions": { "type": "array" },
+        "source": { "type": "string", "enum": ["admin", "ai"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "type", "text", "createdByUid"]
+    },
+    "Poll": {
+      "title": "Poll",
+      "description": "Openbare groepspeiling (niet anoniem).",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "maxLength": 220 },
+        "options": { "type": "array" },
+        "votes": { "type": "object" },
+        "closesAt": { "type": "string", "maxLength": 64 },
+        "meetupId": { "type": "string", "maxLength": 128 },
+        "closedEarly": { "type": "boolean" },
+        "creatorUid": { "type": "string", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["question", "options", "closesAt", "creatorUid", "creatorName"]
+    },
+    "AvailabilityOverride": {
+      "title": "AvailabilityOverride",
+      "description": "Persoonlijke beschikbaarheidsuitzondering voor een specifieke datum.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "memberKey": { "type": "string", "enum": ["brent", "luc", "sven", "niels", "juley", "ties", "erik", "jasper", "roy"] },
+        "memberName": { "type": "string", "maxLength": 60 },
+        "dateKey": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "type": "string", "enum": ["available", "unavailable", "unset"] },
+        "note": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "memberKey", "memberName", "dateKey", "status"]
+    },
+    "PotRequest": {
+      "title": "PotRequest",
+      "description": "Gezamenlijk betaalverzoek in De Mibombo Pot.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "totalAmount": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "paymentLink": { "type": "string", "maxLength": 500 },
+        "activityId": { "type": "string", "maxLength": 128 },
+        "shares": { "type": "object" },
+        "creatorUid": { "type": "string", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "totalAmount", "shares", "creatorUid", "creatorName"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Interne groepsmelding.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 300 },
+        "targetPage": { "type": "string", "maxLength": 40 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 60 },
+        "readBy": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "message", "targetPage", "actorUid", "actorName"]
+    },
+    "KubCrewItem": {
+      "title": "KubCrewItem",
+      "description": "Verborgen beheerdersinhoud voor K.U.B. Crew (uitsluitend Brent en Luc).",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["profile", "memory", "history"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "roleTitle": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "order": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "description"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Logboek van beheerdersacties.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 60 },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "action", "entityType", "summary"]
+    },
+    "TrashItem": {
+      "title": "TrashItem",
+      "description": "Verwijderd item voor herstel door beheerders.",
+      "type": "object",
+      "properties": {
+        "entityType": { "type": "string", "maxLength": 60 },
+        "originalId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 160 },
+        "data": { "type": "object" },
+        "deletedByUid": { "type": "string", "maxLength": 128 },
+        "deletedByName": { "type": "string", "maxLength": 60 },
+        "deletedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entityType", "originalId", "label", "data", "deletedByUid", "deletedByName"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Echtijdbericht in de algemene Mibombo Connect Groepschat.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "maxLength": 1000 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "authorPhotoUrl": { "type": "string", "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "authorUid", "authorName", "createdAt"]
+    },
+    "ItemComment": {
+      "title": "ItemComment",
+      "description": "Gedeelde groepsreactie bij afspraken, activiteiten, agenda-items, betaalverzoeken, foto's of albums.",
+      "type": "object",
+      "properties": {
+        "entityType": { "type": "string", "enum": ["meetup", "activity", "calendar", "pot", "photo", "album"] },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 600 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "authorPhotoUrl": { "type": "string", "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entityType", "entityId", "text", "authorUid", "authorName", "createdAt"]
+    },
+    "BirthdayMessage": {
+      "title": "BirthdayMessage",
+      "description": "Verjaardagsbericht met server-side afgedwongen zichtbaarheid voor de jarige job.",
+      "type": "object",
+      "properties": {
+        "targetMemberKey": { "type": "string", "maxLength": 40 },
+        "text": { "type": "string", "maxLength": 600 },
+        "visibleToBirthdayPerson": { "type": "boolean" },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 60 },
+        "authorPhotoUrl": { "type": "string", "maxLength": 350000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetMemberKey", "text", "visibleToBirthdayPerson", "authorUid", "authorName", "createdAt"]
+    },
+    "HomePhoto": {
+      "title": "HomePhoto",
+      "description": "Door beheerders beheerde foto gekoppeld aan een groepslidnaam uitsluitend voor weergave op de homepagina.",
+      "type": "object",
+      "properties": {
+        "memberKey": { "type": "string", "maxLength": 40 },
+        "memberName": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 650000 },
+        "updatedByUid": { "type": "string", "maxLength": 128 },
+        "updatedByName": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberKey", "memberName", "imageUrl", "updatedByUid", "updatedByName", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/members/{memberKey}": { "schema": { "$ref": "#/entities/Member" }, "description": "Groepsleden (publieke groepsinfo zonder PII)." },
+    "/userPrivate/{uid}": { "schema": { "$ref": "#/entities/UserPrivate" }, "description": "Afgeschermde e-mail en voorkeuren per gebruiker." },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Hoofdbeheerders Brent en Luc." },
+    "/invites/{inviteId}": { "schema": { "$ref": "#/entities/Invite" }, "description": "Persoonlijke eenmalige uitnodigingslinks." },
+    "/siteConfig/{configId}": { "schema": { "$ref": "#/entities/SiteConfig" }, "description": "Algemene CMS-instellingen en teksten." },
+    "/meetups/{meetupId}": { "schema": { "$ref": "#/entities/Meetup" }, "description": "Afspreekplanner en Afspreekgeschiedenis." },
+    "/activities/{activityId}": { "schema": { "$ref": "#/entities/Activity" }, "description": "Activiteitenplanner en Vastgestelde activiteiten." },
+    "/ideas/{ideaId}": { "schema": { "$ref": "#/entities/Idea" }, "description": "Verwijderd uit UI (historische data behouden)." },
+    "/ideas/{ideaId}/comments/{commentId}": { "schema": { "$ref": "#/entities/IdeaComment" }, "description": "Verwijderd uit UI (historische data behouden)." },
+    "/albums/{albumId}": { "schema": { "$ref": "#/entities/Album" }, "description": "Fotoboek-albums." },
+    "/photos/{photoId}": { "schema": { "$ref": "#/entities/Photo" }, "description": "Foto's in het Fotoboek." },
+    "/dailyPrompts/{promptId}": { "schema": { "$ref": "#/entities/DailyPrompt" }, "description": "Verwijderd uit UI (historische data behouden)." },
+    "/polls/{pollId}": { "schema": { "$ref": "#/entities/Poll" }, "description": "Gesloten (verwijderd)." },
+    "/availabilityOverrides/{overrideId}": { "schema": { "$ref": "#/entities/AvailabilityOverride" }, "description": "Datum-uitzonderingen voor beschikbaarheid." },
+    "/potRequests/{requestId}": { "schema": { "$ref": "#/entities/PotRequest" }, "description": "Betaalverzoeken in De Mibombo Pot." },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Interne meldingen." },
+    "/chatMessages/{messageId}": { "schema": { "$ref": "#/entities/ChatMessage" }, "description": "Echtijdberichten in de Groepschat." },
+    "/comments/{commentId}": { "schema": { "$ref": "#/entities/ItemComment" }, "description": "Gedeelde reacties bij afspraken, activiteiten, agenda, pot en foto's." },
+    "/birthdayMessages/{messageId}": { "schema": { "$ref": "#/entities/BirthdayMessage" }, "description": "Verjaardagsberichten met afgedwongen zichtbaarheid." },
+    "/kubCrew/{docId}": { "schema": { "$ref": "#/entities/KubCrewItem" }, "description": "Verwijderd uit UI (historische data behouden)." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Beheerderslogboek (admin-only)." },
+    "/trash/{trashId}": { "schema": { "$ref": "#/entities/TrashItem" }, "description": "Prullenbak voor herstel (admin-only)." },
+    "/homePhotos/{memberKey}": { "schema": { "$ref": "#/entities/HomePhoto" }, "description": "Homepaginafoto's gekoppeld aan namen (lezen: groepsleden, schrijven: uitsluitend beheerders)." }
+  }
+}

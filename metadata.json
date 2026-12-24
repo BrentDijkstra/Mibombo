@@ -1,0 +1,6 @@
+{
+  "name": "Mibombo Connect",
+  "description": "Eén plek waar onze vriendengroep makkelijk afspreekt, plannen maakt en herinneringen deelt. Eén groep. Duizend herinneringen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

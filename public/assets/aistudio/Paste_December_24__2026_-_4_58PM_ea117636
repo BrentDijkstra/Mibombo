@@ -1,0 +1,896 @@
+
+# MIBOMBO CONNECT
+## Complete herontwerp-, uitbreidings- en verbeteropdracht
+
+**BELANGRIJK: Werk verder aan de bestaande website. Begin absoluut niet opnieuw met een nieuw project.**
+
+Het doel is om Mibombo Connect te veranderen in een rustige, moderne, overzichtelijke en complete website voor onze vriendengroep. De website moet één centrale plek zijn waar we afspraken maken, activiteiten plannen, foto's delen, berichten sturen en informatie terugvinden.
+
+De website moet niet alleen mooier worden, maar ook beter werken. Alle onderdelen moeten logisch met elkaar samenwerken en prettig te gebruiken zijn op een iPhone, Android-telefoon, tablet en computer.
+
+Werk zorgvuldig. Bekijk eerst de bestaande website, code, database, pagina's, navigatie, gebruikersrechten en functies. Onderzoek hoe alles momenteel werkt voordat je wijzigingen aanbrengt.
+
+---
+
+# 1. HET ALGEMENE DOEL
+
+Mibombo Connect moet een digitale ontmoetingsplek worden voor onze vriendengroep.
+
+De belangrijkste uitgangspunten zijn:
+
+- Eén centrale website voor de hele groep.
+- Alles moet eenvoudig te begrijpen zijn.
+- Zo min mogelijk onnodige stappen.
+- Geen dubbele functies of onnodige invoervelden.
+- Een rustige en moderne uitstraling.
+- Goede werking op mobiele telefoons en computers.
+- Alle belangrijke communicatie moet binnen de website kunnen plaatsvinden.
+- Gegevens moeten daadwerkelijk worden opgeslagen en tussen gebruikers worden gesynchroniseerd.
+
+De slogan blijft:
+
+**Eén groep. Duizend herinneringen.**
+
+# 2. COMPLETE VISUELE HERONTWERPING
+
+## De huidige uitstraling is te druk
+
+De website is inmiddels rustiger geworden, maar de volledige uitstraling moet nog verder worden verbeterd. Het gaat niet om een paar andere kleuren. De volledige interface moet opnieuw worden bekeken en waar nodig opnieuw worden ontworpen.
+
+De website moet een moderne Liquid Glass-uitstraling krijgen.
+
+Denk aan:
+- Transparante, glasachtige kaarten.
+- Subtiele achtergrondvervaging.
+- Zachte reflecties.
+- Dunne, rustige randen.
+- Lichte dieptewerking.
+- Mooie, subtiele schaduwen.
+- Vloeiende overgangen.
+- Rustige kleuren en duidelijke tekst.
+
+## Kleuren
+
+Blauw blijft de belangrijkste kleur van Mibombo Connect.
+
+Pas de kleuren wel aan:
+- Gebruik zachtere blauwtinten.
+- Maak het geheel minder fel.
+- Gebruik turquoise alleen als klein accent.
+- Verwijder overdreven neonblauwe en opvallende accenten.
+- Zorg voor voldoende contrast en leesbaarheid.
+
+## Eén consistente stijl
+
+De nieuwe stijl moet overal terugkomen:
+- Homepagina.
+- Navigatie.
+- Menu 'Meer'.
+- Afspreekplanner.
+- Activiteitenplanner.
+- Groepschat.
+- Fotoboek.
+- Groepskalender.
+- Verjaardagen.
+- Mibombo Pot.
+- Profielen.
+- Formulieren.
+- Pop-ups.
+- Meldingen.
+- Beheeromgeving.
+
+Het mag niet zo zijn dat iedere pagina zijn eigen vormgeving heeft.
+
+## Animaties
+
+Voeg eventueel leuke, subtiele animaties toe.
+
+Bijvoorbeeld:
+- Pagina's die soepel verschijnen.
+- Kaarten die rustig openen.
+- Knoppen met een kleine overgang bij indrukken.
+- Menu's die vloeiend verschijnen.
+- Vensters die van onderaf omhoogkomen.
+
+Gebruik geen overdreven animaties, felle effecten of onnodige bewegingen. De website moet rustig blijven.
+
+# 3. VENSTERS EN FORMULIEREN
+
+Dit is een belangrijk verbeterpunt.
+
+Op dit moment worden sommige vensters niet goed weergegeven. Wanneer je bijvoorbeeld op het plusje drukt of een activiteit wilt toevoegen, wordt een deel van het venster afgekapt.
+
+Soms zit er bovendien onnodig veel lege ruimte tussen de bovenkant van het scherm en het formulier.
+
+Dit moet worden opgelost.
+
+## Gebruik Mibombo Pot als voorbeeld
+
+Bekijk specifiek:
+
+**Mibombo Pot → Eerste verzoek aanmaken.**
+
+De manier waarop dat venster opent, moet als voorbeeld worden gebruikt voor andere formulieren en vensters.
+
+Ik wil dezelfde soort presentatie:
+- Het venster komt van onderen omhoog.
+- Het verschijnt vloeiend.
+- Het past netjes binnen het scherm.
+- De inhoud is direct goed zichtbaar.
+- Er is geen onnodige lege ruimte.
+- De knoppen en invoervelden staan netjes onder elkaar.
+- Het venster kan goed worden gesloten.
+- De inhoud kan worden gescrold als dat echt nodig is.
+
+Gebruik deze stijl onder andere bij:
+- Afspreken.
+- Activiteiten toevoegen.
+- Het plusjesmenu.
+- Nieuwe formulieren.
+- Nieuwe verzoeken.
+- Andere vergelijkbare pop-ups.
+
+**Let op:** Niet ieder venster hoeft letterlijk hetzelfde te zijn. De afmetingen en indeling moeten passen bij de inhoud. De manier waarop het venster verschijnt en de algemene stijl moeten wel overeenkomen.
+
+## Mobiele weergave
+
+Controleer alle vensters extra goed op iPhones en Android-telefoons.
+
+- Geen afgekapte formulieren.
+- Geen knoppen buiten beeld.
+- Geen onnodige grote marges.
+- Geen onnodig scrollen.
+- Geen horizontale scrollbalken.
+- Houd rekening met de bovenste en onderste schermranden van telefoons.
+- Zorg dat het toetsenbord geen belangrijke invoervelden onbereikbaar maakt.
+
+# 4. NAVIGATIE EN MENU'S
+
+De bestaande hoofdnavigatie bestaat uit:
+
+- Hub.
+- Agenda.
+- Plusje.
+- Foto's.
+- Meer.
+
+Deze indeling moet op de volgende manier worden aangepast.
+
+## Hoofdnavigatie
+
+1. **Hub:** blijft bestaan.
+2. **Afspreekplanner:** neemt de huidige plek van Agenda in.
+3. **Plusje:** blijft bestaan en opent het bestaande menu.
+4. **Groepschat:** neemt de grote hoofdknoppositie van Foto's/Fotoboek over.
+5. **Meer:** blijft bestaan.
+
+## Het plusje
+
+Het plusje in het midden blijft gewoon werken zoals nu.
+
+Zet permanent het woord **'Afspreken'** direct onder het plusje.
+
+Dit moet geen aparte knop worden. Het is alleen een duidelijk label bij het bestaande plusje, zodat iedereen begrijpt waarvoor het menu bedoeld is.
+
+## Menu 'Meer'
+
+Het menu 'Meer' moet opnieuw worden ingedeeld.
+
+**Belangrijk: de knoppen in het menu 'Meer' moeten iets kleiner en overzichtelijker worden.**
+
+Dit is specifiek bedoeld voor de knoppen binnen het menu 'Meer'. Het gaat dus niet om alle knoppen op de website.
+
+Ik wil:
+- Compactere knoppen.
+- Minder grote tussenruimtes.
+- Een rustigere indeling.
+- Duidelijke namen en pictogrammen.
+- Meer opties die tegelijkertijd op het scherm passen.
+- Minder onnodig scrollen.
+- Een duidelijke visuele hiërarchie.
+
+Maak de knoppen niet zo klein dat ze moeilijk aan te klikken zijn. Ze moeten prettig bedienbaar blijven op een telefoon.
+
+Gebruik een nette indeling met eventueel meerdere kolommen als dat op het betreffende scherm goed werkt.
+
+## Pagina's verwijderen
+
+Verwijder de volgende onderdelen volledig:
+- K.U.B. Crew.
+- Groepsstatistieken.
+- Ideeënmuur.
+
+Verwijder ook alle bijbehorende verwijzingen, navigatieknoppen en lege links.
+
+Verwijder geen gegevens die nog door andere onderdelen worden gebruikt.
+
+## Fotoboek verplaatsen
+
+Het Fotoboek blijft bestaan, maar verdwijnt uit de grote hoofdknoppen op het hoofdscherm.
+
+Het Fotoboek moet terug te vinden zijn via het menu 'Meer'.
+
+# 5. HOMEPAGINA EN GROEPSHUB
+
+De homepagina moet een stuk aantrekkelijker en nuttiger worden.
+
+Het moet meteen duidelijk zijn wat er binnen de groep gebeurt.
+
+## Persoonlijke welkomstweergave
+
+Maak bovenaan een mooie welkomstweergave.
+
+Bijvoorbeeld:
+
+**Welkom Brent!**
+
+Dit mag een persoonlijke begroeting zijn op basis van de ingelogde gebruiker.
+
+## Laatste groepsfoto
+
+Gebruik de laatst geplaatste foto uit het Fotoboek op een mooie manier in de homepagina.
+
+Bijvoorbeeld:
+- Als kleine afbeelding naast de welkomsttekst.
+- Als subtiele achtergrondafbeelding.
+- Als onderdeel van een compacte welkomstkaart.
+
+De foto moet automatisch worden bijgewerkt wanneer er een nieuwe foto wordt geplaatst.
+
+Gebruik geen willekeurige voorbeeldfoto's of nepgegevens.
+
+## Overzicht op de homepagina
+
+Laat op een rustige manier belangrijke informatie zien:
+- Eerstvolgende afspraak.
+- Aankomende activiteiten.
+- Recente groepsberichten.
+- Nieuwe meldingen.
+- Laatst geplaatste foto's.
+
+Niet alles hoeft even groot te worden weergegeven.
+
+Maak een duidelijke hiërarchie. De belangrijkste informatie moet direct zichtbaar zijn. Minder belangrijke informatie mag kleiner worden weergegeven of achter een doorklikbare kaart staan.
+
+Voorkom dat de homepagina vol komt te staan met tientallen kaarten.
+
+# 6. AFSPREEKPLANNER
+
+De Afspreekplanner wordt een van de belangrijkste onderdelen van de website.
+
+Deze functie moet eenvoudig en snel werken.
+
+## Afspraak maken
+
+Een afspraak moet snel kunnen worden aangemaakt.
+
+Voorbeeld:
+
+- Activiteit: Voetballen.
+- Datum: Vandaag.
+- Tijd: 20:00.
+- Locatie: HV Vrone.
+- Extra informatie: Optioneel.
+
+Maak het formulier niet onnodig uitgebreid.
+
+De gebruiker moet:
+1. Een naam voor de afspraak kunnen invoeren.
+2. Een datum kunnen kiezen.
+3. Een tijd kunnen kiezen.
+4. Een locatie kunnen selecteren.
+5. Eventueel extra informatie kunnen toevoegen.
+6. De afspraak kunnen aanmaken.
+
+Zorg dat de gekozen datum en tijd duidelijk zichtbaar zijn.
+
+Een afspraak die voor één dag wordt gemaakt, mag niet automatisch op andere dagen verschijnen.
+
+## Google Maps
+
+Het zoeken naar locaties moet eenvoudiger worden gemaakt.
+
+Ik wil niet telkens ingewikkeld hoeven zoeken of handmatig een volledig adres invoeren.
+
+Bijvoorbeeld:
+- Typ HV Vrone.
+- Krijg herkenbare zoekresultaten.
+- Selecteer de juiste locatie.
+- Controleer het adres.
+- Bekijk eventueel de locatie op een kaart.
+- Open eenvoudig een route.
+
+Gebruik een echte Google Maps-integratie of een geschikte officiële locatiezoekfunctie.
+
+Zorg dat gebruikers daadwerkelijk een locatie kunnen selecteren. Gebruik geen nepresultaten.
+
+Voorbeeldlocatie: HV Vrone, Twijverweg, Sint Pancras.
+
+## Reacties onder afspraken
+
+Onder iedere afspraak moet een eigen reactie- en gespreksgedeelte komen.
+
+Groepsleden moeten:
+- Vragen kunnen stellen.
+- Berichten kunnen plaatsen.
+- Op elkaar kunnen reageren.
+- Aanvullende informatie kunnen delen.
+
+Bij iedere reactie moeten de naam, profielfoto en datum/tijd zichtbaar zijn.
+
+Reacties moeten gekoppeld zijn aan de juiste afspraak.
+
+# 7. ACTIVITEITENPLANNER
+
+De bestaande Activiteitenplanner blijft bestaan.
+
+De functie moet behouden blijven, maar de bediening en weergave moeten worden verbeterd.
+
+## Activiteiten toevoegen
+
+Het formulier voor het toevoegen van activiteiten moet volledig worden gecontroleerd.
+
+Op dit moment wordt het formulier soms half afgekapt.
+
+Dit moet worden opgelost.
+
+Gebruik de vensterstijl van:
+
+**Mibombo Pot → Eerste verzoek aanmaken.**
+
+Het formulier moet van onderen omhoogkomen, netjes binnen het scherm passen en direct goed zichtbaar zijn.
+
+## Activiteiten bespreken
+
+Voeg onder iedere activiteit een eigen reactie- en gespreksgedeelte toe.
+
+Gebruikers moeten:
+- Vragen kunnen stellen.
+- Ideeën kunnen delen.
+- Suggesties kunnen doen.
+- Informatie kunnen aanvullen.
+- Op reacties van anderen kunnen reageren.
+
+Alle reacties horen bij de juiste activiteit.
+
+# 8. GROEPSCHAT
+
+De Groepschat moet volledig nieuw worden gebouwd. Deze functie bestaat momenteel nog niet.
+
+De Groepschat krijgt de grote hoofdknoppositie die nu door Foto's/Fotoboek wordt ingenomen.
+
+## Functionaliteit
+
+De Groepschat moet een echte groepschat worden voor de volledige groep.
+
+Gebruikers moeten:
+- Berichten kunnen versturen.
+- Berichten van anderen kunnen ontvangen.
+- De naam van de afzender kunnen zien.
+- De profielfoto van de afzender kunnen zien.
+- De datum en tijd van berichten kunnen zien.
+- Nieuwe berichten automatisch kunnen ontvangen.
+- Een bericht kunnen typen en versturen.
+- De chatgeschiedenis kunnen terugzien.
+
+Nieuwe berichten moeten direct of zo snel mogelijk bij andere gebruikers verschijnen.
+
+Gebruik waar mogelijk realtime communicatie.
+
+## Vormgeving
+
+De Groepschat moet:
+- Rustig en overzichtelijk zijn.
+- Bij de Liquid Glass-stijl passen.
+- Goed werken op telefoons.
+- Een duidelijk invoerveld hebben.
+- Een herkenbare verzendknop hebben.
+- Een nette indeling voor berichten hebben.
+
+Gebruik geen nepberichten of voorbeeldgesprekken.
+
+Alle berichten moeten daadwerkelijk in de database worden opgeslagen.
+
+# 9. FOTOBOEK
+
+Het Fotoboek blijft bestaan en wordt verplaatst naar het menu 'Meer'.
+
+Het moet een eenvoudige plek zijn om foto's en herinneringen te delen.
+
+## Foto toevoegen
+
+De huidige manier waarop foto's worden toegevoegd moet worden verbeterd.
+
+Gebruik geen afbeeldingslink als standaardmethode.
+
+Maak een duidelijke knop:
+
+**Foto kiezen**
+
+Wanneer iemand daarop drukt, moet de fotobibliotheek van de telefoon kunnen worden geopend.
+
+De gebruiker moet een bestaande foto kunnen selecteren en uploaden.
+
+## Foto's opslaan op de telefoon
+
+Controleer ook hoe foto's worden opgeslagen en gedownload.
+
+Ik wil dat foto's op een telefoon rechtstreeks in de fotobibliotheek terechtkomen.
+
+Op een iPhone betekent dit dat de gebruiker de foto direct in de Foto's-app kan opslaan.
+
+De standaardervaring moet dus gericht zijn op de fotobibliotheek, niet op het opslaan in Bestanden.
+
+Onderzoek wat technisch mogelijk is binnen iOS en Android en gebruik de officiële mogelijkheden.
+
+Als een browser vanwege de beveiliging van het besturingssysteem eerst toestemming of een bevestiging vereist, moet dat duidelijk en eenvoudig worden afgehandeld.
+
+Verzin geen mogelijkheid die iOS of Android niet toestaat.
+
+## Camera-probleem op iPhone
+
+Er is een bestaande bug waarbij het scherm zwart wordt wanneer iemand vanuit het Fotoboek direct een foto probeert te maken.
+
+Onderzoek dit daadwerkelijk en los het op.
+
+Controleer onder andere:
+- Cameratoestemming.
+- Browserrechten.
+- iOS Safari.
+- Camera-invoer.
+- De juiste camera selecteren.
+- Verwerking van het gemaakte bestand.
+- Uploaden van de foto.
+
+Test dit specifiek op een iPhone.
+
+Beide mogelijkheden moeten werken:
+1. Direct een foto maken.
+2. Een bestaande foto uit de fotobibliotheek kiezen.
+
+## Reacties onder foto's
+
+Voeg onder foto's een reactieveld toe.
+
+Gebruikers moeten:
+- Reacties kunnen plaatsen.
+- Vragen kunnen stellen.
+- Op elkaar kunnen reageren.
+- De naam en profielfoto van anderen kunnen zien.
+
+Reacties moeten bij de juiste foto horen.
+
+Bij albums kunnen reacties worden toegevoegd als dat logisch is.
+
+# 10. VERJAARDAGEN
+
+De bestaande verjaardagenpagina blijft bestaan.
+
+Voeg een mogelijkheid toe waarmee groepsleden berichten kunnen plaatsen bij de verjaardag van iemand.
+
+## Zichtbaarheid van berichten
+
+Bij ieder verjaardagsbericht moet een klein aankruisvakje staan met exact deze tekst:
+
+**'Jarige Job kan dit bericht zien'**
+
+De werking moet als volgt zijn:
+
+- Aangevinkt: de jarige mag het bericht zien.
+- Niet aangevinkt: de jarige mag het bericht niet zien.
+
+Dit moet duidelijk en eenvoudig werken.
+
+De checkbox moet klein en subtiel zijn. Maak er geen groot formulieronderdeel van.
+
+Andere groepsleden moeten de berichten kunnen zien als ze voor de groep bedoeld zijn.
+
+De zichtbaarheid moet daadwerkelijk aan de serverkant worden gecontroleerd. Het mag niet alleen een visuele instelling zijn.
+
+Er hoeft geen algemeen privéberichtensysteem te komen.
+
+De verjaardagfunctie is de enige speciale uitzondering voor berichten met een andere zichtbaarheid.
+
+# 11. GROEPSKALENDER
+
+De bestaande Groepskalender blijft bestaan.
+
+De kalender moet overzichtelijk blijven en goed samenwerken met de andere onderdelen.
+
+Voeg bij kalendergebeurtenissen een eigen reactieveld toe.
+
+Gebruikers moeten:
+- Vragen kunnen stellen.
+- Opmerkingen kunnen plaatsen.
+- Extra informatie kunnen toevoegen.
+- Op elkaar kunnen reageren.
+
+Reacties moeten gekoppeld zijn aan de juiste kalendergebeurtenis.
+
+# 12. MIBOMBO POT
+
+De bestaande Mibombo Pot blijft bestaan.
+
+De huidige werking en bestaande gegevens moeten behouden blijven.
+
+## Reacties bij kostenposten
+
+Voeg bij kostenposten en betaalverzoeken een eigen reactieveld toe.
+
+Gebruikers moeten bijvoorbeeld vragen kunnen stellen over:
+- Het bedrag.
+- De deelnemers.
+- De vervaldatum.
+- Wijzigingen.
+- Aanvullende informatie.
+
+Reacties moeten gekoppeld zijn aan de juiste kostenpost.
+
+## Bestaande werking behouden
+
+Verwijder of verander geen bestaande bedragen, statussen of gegevens.
+
+Maak geen nepbetalingen en doe niet alsof er daadwerkelijk geld is overgemaakt als dat niet zo is.
+
+## Vensterstijl behouden
+
+De manier waarop een venster verschijnt bij bijvoorbeeld:
+
+**Eerste verzoek aanmaken**
+
+moet als voorbeeld dienen voor andere formulieren.
+
+Dit is de gewenste stijl voor de vensters van de website.
+
+# 13. REACTIES EN COMMUNICATIE OP DE HELE WEBSITE
+
+Een belangrijk doel is dat groepsleden steeds minder afhankelijk zijn van WhatsApp voor gewone groepsinformatie.
+
+Daarom moeten relevante onderdelen hun eigen reactie- en gespreksgedeelte krijgen.
+
+Dit geldt voor:
+- Afspreekplanner.
+- Activiteitenplanner.
+- Verjaardagen.
+- Groepskalender.
+- Mibombo Pot.
+- Foto's.
+- Eventueel albums.
+
+Iedere reactie moet minimaal bevatten:
+- Naam van de gebruiker.
+- Profielfoto.
+- Bericht.
+- Datum en tijd.
+
+Gebruikers moeten waar logisch ook op bestaande reacties kunnen reageren.
+
+Reacties moeten altijd bij het juiste onderdeel blijven staan.
+
+**Er komt geen algemeen privéberichtensysteem tussen twee gebruikers.**
+
+De Groepschat is één centrale groepschat voor de hele groep. De verjaardagfunctie blijft de enige speciale uitzondering voor zichtbaarheid.
+
+# 14. MELDINGEN BINNEN DE WEBSITE
+
+Onderzoek en bouw een goed intern meldingssysteem.
+
+Gebruikers moeten belangrijke gebeurtenissen kunnen zien zonder voortdurend alle pagina's te hoeven controleren.
+
+Mogelijke meldingen:
+- Er is een nieuwe afspraak gemaakt.
+- Er is een activiteit toegevoegd.
+- Een activiteit is gewijzigd.
+- Er is een nieuw groepsbericht.
+- Er is een nieuwe foto geplaatst.
+- Er is een belangrijke mededeling.
+- Er is relevante informatie bij een afspraak geplaatst.
+
+Maak meldingen overzichtelijk en voorkom dat gebruikers overspoeld worden.
+
+Gebruik bijvoorbeeld een meldingenicoon met een klein aantal ongelezen meldingen.
+
+Zorg dat meldingen naar het juiste account worden gestuurd.
+
+# 15. WHATSAPP-MELDINGEN
+
+Onderzoek of het mogelijk is om belangrijke gebeurtenissen op Mibombo Connect ook via WhatsApp door te sturen.
+
+Dit zou erg handig zijn.
+
+Voorbeelden:
+- Er is een nieuwe afspraak gemaakt.
+- Er is een belangrijk moment toegevoegd.
+- Er is een nieuwe activiteit gepland.
+- Er is een belangrijke wijziging.
+- Er is een belangrijke mededeling geplaatst.
+
+## Technische mogelijkheden onderzoeken
+
+Onderzoek of hiervoor de officiële WhatsApp Business Platform-integratie gebruikt kan worden.
+
+Controleer:
+- Welke technische koppeling nodig is.
+- Of een WhatsApp Business-account nodig is.
+- Welke kosten eraan verbonden zijn.
+- Hoe gebruikers toestemming kunnen geven.
+- Hoe telefoonnummers veilig worden opgeslagen.
+- Hoe meldingsvoorkeuren kunnen worden ingesteld.
+- Welke beperkingen WhatsApp oplegt.
+- Welke berichtsjablonen eventueel nodig zijn.
+
+Gebruik geen onofficiële WhatsApp-koppelingen, onveilige automatiseringen of methodes die accounts in gevaar brengen.
+
+## Belangrijk
+
+De website moet ook zonder WhatsApp-integratie volledig blijven werken.
+
+Bouw eerst een betrouwbaar intern meldingssysteem.
+
+Als WhatsApp technisch mogelijk is, kan dit daarna als extra meldingsmogelijkheid worden toegevoegd.
+
+Doe nooit alsof WhatsApp-meldingen werken wanneer de koppeling nog niet daadwerkelijk is ingesteld.
+
+Geef duidelijk aan welke onderdelen al werken en welke nog configuratie nodig hebben.
+
+# 16. BEHEEROMGEVING
+
+De beheeromgeving moet overzichtelijk blijven.
+
+Alleen Brent en Luc zijn hoofdbeheerders.
+
+Beheerders moeten de bestaande belangrijke beheerfuncties kunnen blijven gebruiken.
+
+## Leden beheren
+
+De beheeromgeving moet een duidelijke ledenpagina hebben.
+
+Pad:
+
+**Beheer → Leden → + Lid toevoegen**
+
+Een beheerder moet eenvoudig:
+1. Op '+ Lid toevoegen' kunnen drukken.
+2. De gegevens van een nieuw groepslid kunnen invoeren.
+3. Een persoonlijke uitnodigingslink kunnen aanmaken.
+4. De uitnodiging kunnen versturen.
+
+Alleen beheerders mogen nieuwe leden toevoegen.
+
+Zorg dat de bestaande beveiliging en autorisatie behouden blijven.
+
+## Beheerfuncties
+
+Behoud relevante bestaande beheerfuncties, waaronder:
+- Leden beheren.
+- Mystery Box-voorraad aanpassen.
+- Konkomernator-voorraad aanpassen.
+- Kortingen toevoegen.
+
+Verwijder de ongebruikte mogelijkheid om willekeurige website-teksten via de beheeromgeving aan te passen. Deze functie zorgt voor onnodige rommel.
+
+Verwijder geen beheerfuncties die nog daadwerkelijk worden gebruikt.
+
+# 17. GROEPSLEDEN EN TOEGANG
+
+De groep bestaat uit negen leden:
+
+- Brent.
+- Luc.
+- Sven.
+- Niels.
+- Juley.
+- Ties.
+- Erik.
+- Jasper.
+- Roy.
+
+Brent en Luc zijn hoofdbeheerders.
+
+De overige zeven gebruikers zijn groepsleden.
+
+Er mag geen standaardtoegang zijn voor Lieke, Jurre, Olaf of Dong Fang.
+
+Nieuwe gebruikers krijgen alleen toegang via een persoonlijke uitnodigingslink.
+
+Zorg dat gebruikers niet zomaar zelf accounts kunnen aanmaken waarmee ze toegang krijgen tot de privéwebsite.
+
+Gebruik echte server-side toegangscontrole.
+
+# 18. PROFIELEN
+
+Iedere gebruiker moet een eigen profiel hebben.
+
+Gebruikers moeten hun eigen profielgegevens kunnen aanpassen, zoals:
+- Profielfoto.
+- Weergavenaam.
+- Andere bestaande profielinstellingen.
+
+De naam en profielfoto moeten op de hele website op dezelfde manier worden weergegeven.
+
+Als iemand zijn profielfoto verandert, moet deze wijziging ook zichtbaar worden bij reacties, groepsberichten en andere onderdelen.
+
+# 19. DATABASE EN TECHNISCHE WERKING
+
+Dit onderdeel is ontzettend belangrijk.
+
+Alle nieuwe functies moeten daadwerkelijk werken.
+
+Gebruik de bestaande database en architectuur waar mogelijk.
+
+Sla gegevens op de juiste manier op en zorg dat ze tussen gebruikers worden gesynchroniseerd.
+
+Dit geldt voor:
+- Groepschatberichten.
+- Reacties.
+- Reacties op foto's.
+- Afspraken.
+- Activiteiten.
+- Kalendergebeurtenissen.
+- Kostenposten.
+- Verjaardagsberichten.
+- Zichtbaarheid van verjaardagsberichten.
+- Meldingen.
+- Gebruikersgegevens.
+- Profielfoto's.
+
+Gebruik duidelijke koppelingen tussen gebruikers en de onderdelen waarop zij reageren.
+
+## Beveiliging
+
+Controleer:
+- Wie gegevens mag bekijken.
+- Wie gegevens mag aanpassen.
+- Wie berichten mag verwijderen.
+- Wie leden mag toevoegen.
+- Welke gebruikers bepaalde verjaardagsberichten mogen zien.
+- Of gebruikers niet via de browser of API ongeoorloofde gegevens kunnen opvragen.
+
+Belangrijke controles moeten aan de serverkant plaatsvinden.
+
+Vertrouw niet alleen op wat de website visueel verbergt.
+
+# 20. MOBIELE EN DESKTOPWEERGAVE
+
+De website moet goed werken op:
+- iPhone.
+- Android.
+- Tablet.
+- Windows-computer.
+- Andere gangbare browsers.
+
+Gebruik een mobile-first ontwerp.
+
+Controleer vooral:
+- Schermbreedtes.
+- Hoogtes van vensters.
+- Formulieren.
+- Menu's.
+- Navigatie.
+- Knoppen.
+- Foto's.
+- Groepschat.
+- Meldingen.
+- Toetsenbordweergave.
+
+Er mogen geen onderdelen buiten beeld vallen.
+
+Voorkom onnodig scrollen, maar maak belangrijke knoppen ook niet te klein.
+
+# 21. TESTEN EN CONTROLEREN
+
+Voer na de aanpassingen een uitgebreide controle uit.
+
+Ga niet alleen af op het feit dat de website er goed uitziet. Controleer of alle functies echt werken.
+
+## Visuele controle
+
+- [ ] De hele website heeft één rustige Liquid Glass-stijl.
+- [ ] De blauwtinten zijn zachter.
+- [ ] Er zijn geen overdreven neonkleuren.
+- [ ] De animaties zijn subtiel.
+- [ ] De homepagina is overzichtelijk.
+- [ ] De laatste foto wordt correct weergegeven.
+- [ ] Het menu 'Meer' heeft kleinere, compactere knoppen.
+- [ ] De knoppen in 'Meer' zijn nog goed aan te klikken.
+- [ ] De vensters passen volledig op mobiele schermen.
+- [ ] De vensters openen van onderaf, zoals bij Mibombo Pot.
+- [ ] Er zijn geen onnodige lege ruimtes.
+- [ ] De website werkt op computer en telefoon.
+
+## Functionele controle
+
+- [ ] Afspreken werkt volledig.
+- [ ] Locaties zoeken en selecteren via Google Maps werkt.
+- [ ] Reacties bij afspraken werken.
+- [ ] Activiteiten toevoegen werkt.
+- [ ] Reacties bij activiteiten werken.
+- [ ] De Groepschat werkt echt.
+- [ ] Berichten worden opgeslagen en ontvangen.
+- [ ] Foto's kiezen uit de fotobibliotheek werkt.
+- [ ] Foto's kunnen op telefoons in de fotobibliotheek worden opgeslagen.
+- [ ] Direct foto's maken werkt op iPhone.
+- [ ] De zwarte camerabug is opgelost.
+- [ ] Reacties bij foto's werken.
+- [ ] Verjaardagsberichten werken.
+- [ ] De zichtbaarheid voor de jarige werkt correct.
+- [ ] De Groepskalender werkt.
+- [ ] Reacties bij kalendergebeurtenissen werken.
+- [ ] De Mibombo Pot blijft werken.
+- [ ] Reacties bij kostenposten werken.
+- [ ] Profielen kunnen worden aangepast.
+- [ ] Leden toevoegen werkt voor beheerders.
+- [ ] Interne meldingen werken.
+- [ ] WhatsApp-integratie is onderzocht en de status is duidelijk.
+
+## Beveiligingscontrole
+
+- [ ] Alleen Brent en Luc hebben beheerdersrechten.
+- [ ] Alleen beheerders kunnen nieuwe leden toevoegen.
+- [ ] Uitnodigingslinks werken correct.
+- [ ] Onbevoegde gebruikers krijgen geen toegang.
+- [ ] Verjaardagsberichten met beperkte zichtbaarheid zijn echt afgeschermd.
+- [ ] Gebruikers kunnen geen ongeoorloofde databasegegevens opvragen.
+- [ ] De Groepschat is alleen toegankelijk voor leden.
+
+## Test met meerdere accounts
+
+Test de website met verschillende accounts en rollen.
+
+Controleer of wijzigingen van de ene gebruiker correct zichtbaar worden voor andere gebruikers.
+
+Test ook wat er gebeurt wanneer meerdere gebruikers tegelijkertijd dezelfde functie gebruiken.
+
+---
+
+# 22. ZEER BELANGRIJKE UITVOERINSTRUCTIES
+
+Houd je aan de volgende regels tijdens het uitvoeren van deze opdracht:
+
+1. Werk verder aan het bestaande project.
+2. Begin niet opnieuw met een nieuwe website.
+3. Analyseer eerst de bestaande code en database.
+4. Behoud alle werkende functies die niet expliciet aangepast hoeven te worden.
+5. Verwijder alleen de onderdelen die hierboven expliciet genoemd zijn.
+6. Verwijder geen gegevens die nog nodig zijn.
+7. Maak geen nepknoppen of functies die niets doen.
+8. Gebruik geen nepgegevens om werkende functies na te bootsen.
+9. Maak geen nepbetalingen.
+10. Doe niet alsof een externe integratie werkt als deze niet is aangesloten.
+11. Gebruik bestaande componenten waar dat logisch is.
+12. Voorkom dubbele systemen en onnodige code.
+13. Controleer de werking op echte mobiele apparaten.
+14. Controleer de database en beveiliging.
+15. Los bestaande bugs daadwerkelijk op.
+16. Test alle nieuwe functies voordat je het werk afrondt.
+
+Als een externe dienst, API of integratie nog gegevens, accounts, toestemming of configuratie nodig heeft, geef dat duidelijk aan. Bouw geen schijnoplossing.
+
+## 23. EINDRESULTAAT
+
+Het uiteindelijke resultaat moet een volledig vernieuwde Mibombo Connect-website zijn.
+
+De website moet:
+- Rustiger en mooier zijn.
+- Een moderne Liquid Glass-uitstraling hebben.
+- Veel overzichtelijker zijn.
+- Op telefoons prettig werken.
+- Goede, vloeiende vensters hebben.
+- Een verbeterd menu 'Meer' hebben.
+- Een mooie persoonlijke homepagina hebben.
+- Een volledig werkende Groepschat hebben.
+- Een verbeterd Fotoboek hebben.
+- Een eenvoudige Afspreekplanner hebben.
+- Een verbeterde Activiteitenplanner hebben.
+- Reacties op de juiste plekken hebben.
+- Een goed meldingssysteem hebben.
+- Waar mogelijk WhatsApp-meldingen ondersteunen.
+- Veilig en betrouwbaar werken.
+
+**Het belangrijkste is dat de website niet alleen een mooi uiterlijk krijgt, maar dat alles ook echt werkt.**
+
+Neem de tijd om het bestaande project goed te begrijpen, voer de wijzigingen zorgvuldig door en controleer het eindresultaat uitgebreid.
+
+Maak er één samenhangende, moderne en gebruiksvriendelijke website van waar onze hele vriendengroep graag gebruik van maakt.
+
+**Mibombo Connect: Eén groep. Duizend herinneringen.**

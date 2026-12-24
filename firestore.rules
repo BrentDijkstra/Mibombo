@@ -1,0 +1,700 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Primitive Helpers ──────────────────────────────────────────────────
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMemberKey(key) {
+      return key is string && key.size() >= 2 && key.size() <= 40 && key.matches('^[a-z0-9_\\-]+$');
+    }
+
+    function isBootstrapBrent() {
+      return isVerified() && request.auth.token.email == 'brent.dijkstra23@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        isBootstrapBrent() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isGroupMember() {
+      return isVerified() && (
+        isAdmin() ||
+        exists(/databases/$(database)/documents/userPrivate/$(request.auth.uid))
+      );
+    }
+
+    function isNotBirthdayTarget(targetKey) {
+      return isGroupMember()
+        && exists(/databases/$(database)/documents/userPrivate/$(request.auth.uid))
+        && get(/databases/$(database)/documents/userPrivate/$(request.auth.uid)).data.memberKey != targetKey;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptIntRange(data, key, minVal, maxVal) {
+      return !(key in data) || data[key] == null || (data[key] is int && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    // ─── Validation Blueprints ──────────────────────────────────────────────
+    function isValidMember(data) {
+      return data.memberKey is string && isValidMemberKey(data.memberKey)
+        && isStr(data.name, 40) && data.name.size() >= 1
+        && isStr(data.displayName, 60) && data.displayName.size() >= 1
+        && (data.role in ['admin', 'member'])
+        && data.isAdmin is bool
+        && data.claimed is bool
+        && isOptStr(data, 'photoUrl', 350000)
+        && isOptStr(data, 'bio', 280)
+        && isOptIntRange(data, 'birthdayDay', 1, 31)
+        && isOptIntRange(data, 'birthdayMonth', 1, 12)
+        && isOptStr(data, 'claimedUid', 128)
+        && (!( 'onboardingCompleted' in data ) || data.onboardingCompleted is bool)
+        && (!( 'recurringAvailability' in data ) || data.recurringAvailability is map)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidUserPrivate(data) {
+      return isStr(data.uid, 128) && data.uid.size() >= 1
+        && isStr(data.email, 254) && data.email.size() >= 3
+        && isValidMemberKey(data.memberKey)
+        && (data.role in ['admin', 'member'])
+        && (!( 'notificationPrefs' in data ) || data.notificationPrefs is map)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidAdminRecord(data) {
+      return isStr(data.uid, 128) && data.uid.size() >= 1
+        && (data.memberKey in ['brent', 'luc'])
+        && isStr(data.email, 254) && data.email.size() >= 3
+        && isOptStr(data, 'grantedAt', 64);
+    }
+
+    function isValidInvite(data) {
+      return isStr(data.token, 128) && data.token.size() >= 8
+        && isValidMemberKey(data.memberKey)
+        && isStr(data.memberName, 40) && data.memberName.size() >= 1
+        && (data.role in ['admin', 'member'])
+        && (data.status in ['open', 'used', 'revoked'])
+        && isStr(data.createdByUid, 128)
+        && isOptStr(data, 'createdAt', 64)
+        && isOptStr(data, 'usedByUid', 128)
+        && isOptStr(data, 'usedAt', 64);
+    }
+
+    function isValidSiteConfig(data) {
+      return isStr(data.appName, 80) && data.appName.size() >= 1
+        && isStr(data.slogan, 120)
+        && isOptStr(data, 'tagline', 260)
+        && isOptStr(data, 'logoUrl', 350000)
+        && isOptStr(data, 'announcement', 400)
+        && (!( 'navLabels' in data ) || data.navLabels is map)
+        && (!( 'navOrder' in data ) || (data.navOrder is list && data.navOrder.size() <= 15))
+        && (!( 'pageTitles' in data ) || data.pageTitles is map)
+        && (!( 'pageDescriptions' in data ) || data.pageDescriptions is map)
+        && isOptStr(data, 'updatedAt', 64)
+        && isOptStr(data, 'updatedBy', 60);
+    }
+
+    function isValidMeetup(data) {
+      return isStr(data.title, 120) && data.title.size() >= 1
+        && isOptStr(data, 'description', 600)
+        && isStr(data.scheduledAt, 64) && data.scheduledAt.size() >= 8
+        && data.organizerAttending is bool
+        && isStr(data.creatorUid, 128)
+        && isStr(data.creatorName, 60)
+        && (data.status in ['active', 'confirmed', 'cancelled'])
+        && (!( 'responses' in data ) || data.responses is map)
+        && (!( 'actualAttendees' in data ) || (data.actualAttendees is list && data.actualAttendees.size() <= 15))
+        && isOptStr(data, 'pollId', 128)
+        && isOptStr(data, 'locationName', 160)
+        && isOptStr(data, 'locationAddress', 240)
+        && (!( 'locationLat' in data ) || data.locationLat == null || (data.locationLat is number && data.locationLat >= -90 && data.locationLat <= 90))
+        && (!( 'locationLng' in data ) || data.locationLng == null || (data.locationLng is number && data.locationLng >= -180 && data.locationLng <= 180))
+        && isOptStr(data, 'locationPlaceId', 256)
+        && isOptStr(data, 'recurrenceSeriesId', 128)
+        && (!( 'recurrenceRule' in data ) || data.recurrenceRule in ['none', 'daily', 'weekly', 'biweekly', 'monthly'])
+        && isOptIntRange(data, 'recurrenceCount', 1, 24)
+        && isOptStr(data, 'createdAt', 64)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidActivity(data) {
+      return isStr(data.title, 120) && data.title.size() >= 1
+        && isOptStr(data, 'description', 1000)
+        && isOptStr(data, 'proposedDate', 120)
+        && isOptStr(data, 'finalDate', 64)
+        && (!( 'estimatedCost' in data ) || (data.estimatedCost is number && data.estimatedCost >= 0 && data.estimatedCost <= 100000))
+        && isOptStr(data, 'locationName', 160)
+        && isOptStr(data, 'locationAddress', 240)
+        && isOptStr(data, 'extraInfo', 600)
+        && (data.decisionMode in ['majority', 'admin'])
+        && isStr(data.votingEndsAt, 64)
+        && (data.status in ['voting', 'approved', 'rejected', 'extended'])
+        && (!( 'votes' in data ) || data.votes is map)
+        && (!( 'participation' in data ) || data.participation is map)
+        && isOptStr(data, 'albumId', 128)
+        && isOptStr(data, 'potRequestId', 128)
+        && isStr(data.creatorUid, 128)
+        && isStr(data.creatorName, 60)
+        && isOptStr(data, 'createdAt', 64)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidIdea(data) {
+      return isStr(data.title, 120) && data.title.size() >= 1
+        && isOptStr(data, 'description', 1000)
+        && isOptStr(data, 'category', 40)
+        && (data.status in ['nieuw', 'in_bespreking', 'opgepakt', 'uitgevoerd', 'afgewezen'])
+        && (!( 'likes' in data ) || data.likes is map)
+        && (!( 'commentCount' in data ) || (data.commentCount is int && data.commentCount >= 0 && data.commentCount <= 10000))
+        && isStr(data.creatorUid, 128)
+        && isStr(data.creatorName, 60)
+        && isOptStr(data, 'createdAt', 64)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidIdeaComment(data) {
+      return isStr(data.text, 500) && data.text.size() >= 1
+        && isStr(data.authorUid, 128)
+        && isStr(data.authorName, 60)
+        && isOptStr(data, 'createdAt', 64);
+    }
+
+    function isValidAlbum(data) {
+      return isStr(data.title, 120) && data.title.size() >= 1
+        && isOptStr(data, 'description', 400)
+        && isOptStr(data, 'coverUrl', 350000)
+        && isOptStr(data, 'activityId', 128)
+        && (!( 'photoCount' in data ) || (data.photoCount is int && data.photoCount >= 0 && data.photoCount <= 100000))
+        && isStr(data.createdByUid, 128)
+        && isStr(data.createdByName, 60)
+        && isOptStr(data, 'createdAt', 64)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidPhoto(data) {
+      return isStr(data.albumId, 128) && data.albumId.size() >= 1
+        && isOptStr(data, 'caption', 240)
+        && isStr(data.imageUrl, 650000) && data.imageUrl.size() >= 5
+        && isStr(data.uploadedByUid, 128)
+        && isStr(data.uploadedByName, 60)
+        && isOptStr(data, 'createdAt', 64);
+    }
+
+    function isValidDailyPrompt(data) {
+      return isStr(data.dateKey, 10) && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (data.type in ['statement', 'challenge'])
+        && isStr(data.text, 300) && data.text.size() >= 3
+        && (!( 'votes' in data ) || data.votes is map)
+        && (!( 'submissions' in data ) || (data.submissions is list && data.submissions.size() <= 30))
+        && (!( 'source' in data ) || data.source in ['admin', 'ai'])
+        && isStr(data.createdByUid, 128)
+        && isOptStr(data, 'createdAt', 64)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidPoll(data) {
+      return isStr(data.question, 220) && data.question.size() >= 2
+        && data.options is list && data.options.size() >= 2 && data.options.size() <= 10
+        && (!( 'votes' in data ) || data.votes is map)
+        && isStr(data.closesAt, 64)
+        && isOptStr(data, 'meetupId', 128)
+        && (!( 'closedEarly' in data ) || data.closedEarly is bool)
+        && isStr(data.creatorUid, 128)
+        && isStr(data.creatorName, 60)
+        && isOptStr(data, 'createdAt', 64)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidAvailabilityOverride(data) {
+      return isStr(data.uid, 128)
+        && isValidMemberKey(data.memberKey)
+        && isStr(data.memberName, 60)
+        && isStr(data.dateKey, 10) && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (data.status in ['available', 'unavailable', 'unset'])
+        && isOptStr(data, 'note', 160)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidPotRequest(data) {
+      return isStr(data.title, 120) && data.title.size() >= 1
+        && isOptStr(data, 'description', 400)
+        && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000
+        && isOptStr(data, 'dueDate', 32)
+        && isOptStr(data, 'paymentLink', 500)
+        && isOptStr(data, 'activityId', 128)
+        && data.shares is map
+        && isStr(data.creatorUid, 128)
+        && isStr(data.creatorName, 60)
+        && isOptStr(data, 'createdAt', 64)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidNotification(data) {
+      return isStr(data.type, 40)
+        && isStr(data.title, 120)
+        && isStr(data.message, 300)
+        && isStr(data.targetPage, 40)
+        && isOptStr(data, 'targetId', 128)
+        && isStr(data.actorUid, 128)
+        && isStr(data.actorName, 60)
+        && (!( 'readBy' in data ) || data.readBy is map)
+        && isOptStr(data, 'createdAt', 64);
+    }
+
+    function isValidKubCrewItem(data) {
+      return (data.type in ['profile', 'memory', 'history'])
+        && isStr(data.title, 120) && data.title.size() >= 1
+        && isOptStr(data, 'roleTitle', 120)
+        && isStr(data.description, 1200)
+        && isOptStr(data, 'dateLabel', 60)
+        && isOptStr(data, 'imageUrl', 350000)
+        && (!( 'order' in data ) || data.order is int)
+        && isOptStr(data, 'updatedAt', 64);
+    }
+
+    function isValidAuditLog(data) {
+      return isStr(data.actorUid, 128)
+        && isStr(data.actorName, 60)
+        && isStr(data.action, 80)
+        && isStr(data.entityType, 60)
+        && isOptStr(data, 'entityId', 128)
+        && isStr(data.summary, 300)
+        && isOptStr(data, 'createdAt', 64);
+    }
+
+    function isValidTrashItem(data) {
+      return isStr(data.entityType, 60)
+        && isStr(data.originalId, 128)
+        && isStr(data.label, 160)
+        && data.data is map
+        && isStr(data.deletedByUid, 128)
+        && isStr(data.deletedByName, 60)
+        && isOptStr(data, 'deletedAt', 64);
+    }
+
+    function isValidChatMessage(data) {
+      return isStr(data.text, 1000) && data.text.size() >= 1
+        && isStr(data.authorUid, 128) && data.authorUid.size() >= 1
+        && isStr(data.authorName, 60) && data.authorName.size() >= 1
+        && isOptStr(data, 'authorPhotoUrl', 350000)
+        && isStr(data.createdAt, 64);
+    }
+
+    function isValidItemComment(data) {
+      return (data.entityType in ['meetup', 'activity', 'calendar', 'pot', 'photo', 'album'])
+        && isStr(data.entityId, 128) && data.entityId.size() >= 1
+        && isStr(data.text, 600) && data.text.size() >= 1
+        && isStr(data.authorUid, 128) && data.authorUid.size() >= 1
+        && isStr(data.authorName, 60) && data.authorName.size() >= 1
+        && isOptStr(data, 'authorPhotoUrl', 350000)
+        && isStr(data.createdAt, 64);
+    }
+
+    function isValidBirthdayMessage(data) {
+      return isValidMemberKey(data.targetMemberKey)
+        && isStr(data.text, 600) && data.text.size() >= 1
+        && data.visibleToBirthdayPerson is bool
+        && isStr(data.authorUid, 128) && data.authorUid.size() >= 1
+        && isStr(data.authorName, 60) && data.authorName.size() >= 1
+        && isOptStr(data, 'authorPhotoUrl', 350000)
+        && isStr(data.createdAt, 64);
+    }
+
+    function isValidHomePhoto(data) {
+      return isValidMemberKey(data.memberKey)
+        && isStr(data.memberName, 60) && data.memberName.size() >= 1
+        && isStr(data.imageUrl, 650000) && data.imageUrl.size() >= 5
+        && isStr(data.updatedByUid, 128) && data.updatedByUid.size() >= 1
+        && isStr(data.updatedByName, 60) && data.updatedByName.size() >= 1
+        && isStr(data.updatedAt, 64);
+    }
+
+    // ─── Connection Test Doc ────────────────────────────────────────────────
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // ─── Admins (Source of Truth for Hoofdbeheerders) ──────────────────────
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isVerified() && isValidAdminRecord(incoming())
+        && incoming().uid == uid
+        && (
+          (isBootstrapBrent() && isOwner(uid) && incoming().memberKey == 'brent' && incoming().email == request.auth.token.email) ||
+          isAdmin()
+        );
+      allow update: if isValidId(uid) && isAdmin() && isValidAdminRecord(incoming())
+        && incoming().uid == existing().uid;
+      allow delete: if isValidId(uid) && isAdmin() && uid != request.auth.uid;
+    }
+
+    // ─── User Private (PII Isolation) ───────────────────────────────────────
+    match /userPrivate/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isVerified() && isValidUserPrivate(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().uid == uid
+        && incoming().email == request.auth.token.email
+        && (
+          (isBootstrapBrent() && incoming().memberKey == 'brent' && incoming().role == 'admin') ||
+          isAdmin() ||
+          (
+            incoming().role == 'member'
+            && !exists(/databases/$(database)/documents/userPrivate/$(uid))
+            && getAfter(/databases/$(database)/documents/members/$(incoming().memberKey)).data.claimed == true
+            && getAfter(/databases/$(database)/documents/members/$(incoming().memberKey)).data.claimedUid == request.auth.uid
+          )
+        );
+      allow update: if isValidId(uid) && isVerified() && isValidUserPrivate(incoming())
+        && incoming().uid == existing().uid
+        && incoming().memberKey == existing().memberKey
+        && (
+          isAdmin() ||
+          (isOwner(uid)
+            && incoming().role == existing().role
+            && incoming().email == existing().email
+            && incoming().diff(existing()).affectedKeys().hasOnly(['notificationPrefs', 'updatedAt']))
+        );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // ─── Members (9 Allowed Slots, No PII) ──────────────────────────────────
+    match /members/{memberKey} {
+      allow get: if isValidId(memberKey) && isSignedIn() && (isGroupMember() || isBootstrapBrent());
+      allow list: if isGroupMember();
+      allow create: if isValidId(memberKey) && isValidMemberKey(memberKey) && isVerified()
+        && isValidMember(incoming())
+        && incoming().memberKey == memberKey
+        && (isAdmin() || isBootstrapBrent());
+      allow update: if isValidId(memberKey) && isValidMemberKey(memberKey) && isVerified()
+        && isValidMember(incoming())
+        && incoming().memberKey == existing().memberKey
+        && (
+          isAdmin() ||
+          (existing().claimedUid == request.auth.uid
+            && incoming().role == existing().role
+            && incoming().isAdmin == existing().isAdmin
+            && incoming().claimed == existing().claimed
+            && incoming().claimedUid == existing().claimedUid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'bio', 'birthdayDay', 'birthdayMonth', 'onboardingCompleted', 'recurringAvailability', 'updatedAt'])) ||
+          (existing().claimed == false
+            && incoming().claimed == true
+            && incoming().claimedUid == request.auth.uid
+            && incoming().role == existing().role
+            && incoming().isAdmin == existing().isAdmin
+            && incoming().diff(existing()).affectedKeys().hasOnly(['claimed', 'claimedUid', 'displayName', 'onboardingCompleted', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // ─── Invites (Single-Use Tokens) ────────────────────────────────────────
+    match /invites/{inviteId} {
+      allow get: if isValidId(inviteId) && isVerified();
+      allow list: if isAdmin();
+      allow create: if isValidId(inviteId) && isAdmin() && isValidInvite(incoming())
+        && incoming().createdByUid == request.auth.uid
+        && incoming().token == inviteId;
+      allow update: if isValidId(inviteId) && isVerified() && isValidInvite(incoming())
+        && incoming().token == existing().token
+        && incoming().memberKey == existing().memberKey
+        && incoming().role == existing().role
+        && (
+          isAdmin() ||
+          (existing().status == 'open'
+            && incoming().status == 'used'
+            && incoming().usedByUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'usedByUid', 'usedAt']))
+        );
+      allow delete: if isValidId(inviteId) && isAdmin();
+    }
+
+    // ─── SiteConfig (CMS) ───────────────────────────────────────────────────
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if isGroupMember();
+      allow create, update: if isValidId(configId) && isAdmin() && isValidSiteConfig(incoming());
+      allow delete: if false;
+    }
+
+    // ─── Meetups (Afspreekplanner) ──────────────────────────────────────────
+    match /meetups/{meetupId} {
+      allow get: if isValidId(meetupId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(meetupId) && isGroupMember() && isValidMeetup(incoming())
+        && incoming().creatorUid == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().keys().hasAll(['title', 'scheduledAt', 'organizerAttending', 'creatorUid', 'creatorName', 'status'])
+        && incoming().keys().hasOnly(['title', 'description', 'scheduledAt', 'organizerAttending', 'creatorUid', 'creatorName', 'responses', 'status', 'actualAttendees', 'pollId', 'locationName', 'locationAddress', 'locationLat', 'locationLng', 'locationPlaceId', 'recurrenceSeriesId', 'recurrenceRule', 'recurrenceCount', 'createdAt', 'updatedAt']);
+      allow update: if isValidId(meetupId) && isGroupMember() && isValidMeetup(incoming())
+        && incoming().creatorUid == existing().creatorUid
+        && (
+          isAdmin() ||
+          (existing().creatorUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'scheduledAt', 'organizerAttending', 'responses', 'status', 'actualAttendees', 'pollId', 'locationName', 'locationAddress', 'locationLat', 'locationLng', 'locationPlaceId', 'recurrenceSeriesId', 'recurrenceRule', 'recurrenceCount', 'updatedAt'])) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['responses', 'updatedAt'])
+        );
+      allow delete: if isValidId(meetupId) && isGroupMember() && (isAdmin() || existing().creatorUid == request.auth.uid);
+    }
+
+    // ─── Activities (Activiteitenplanner) ───────────────────────────────────
+    match /activities/{activityId} {
+      allow get: if isValidId(activityId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(activityId) && isGroupMember() && isValidActivity(incoming())
+        && incoming().creatorUid == request.auth.uid
+        && incoming().status == 'voting'
+        && incoming().keys().hasAll(['title', 'decisionMode', 'votingEndsAt', 'status', 'creatorUid', 'creatorName'])
+        && incoming().keys().hasOnly(['title', 'description', 'proposedDate', 'finalDate', 'estimatedCost', 'locationName', 'locationAddress', 'extraInfo', 'decisionMode', 'votingEndsAt', 'status', 'votes', 'participation', 'albumId', 'potRequestId', 'creatorUid', 'creatorName', 'createdAt', 'updatedAt']);
+      allow update: if isValidId(activityId) && isGroupMember() && isValidActivity(incoming())
+        && incoming().creatorUid == existing().creatorUid
+        && (
+          isAdmin() ||
+          (existing().creatorUid == request.auth.uid
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'proposedDate', 'estimatedCost', 'locationName', 'locationAddress', 'extraInfo', 'votes', 'participation', 'updatedAt'])) ||
+          (existing().status in ['voting', 'extended']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['votes', 'updatedAt'])) ||
+          (existing().status == 'approved'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['participation', 'updatedAt']))
+        );
+      allow delete: if isValidId(activityId) && isGroupMember() && (isAdmin() || existing().creatorUid == request.auth.uid);
+    }
+
+    // ─── Ideas (Ideeënmuur) ─────────────────────────────────────────────────
+    match /ideas/{ideaId} {
+      allow get: if isValidId(ideaId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(ideaId) && isGroupMember() && isValidIdea(incoming())
+        && incoming().creatorUid == request.auth.uid
+        && incoming().status == 'nieuw'
+        && incoming().keys().hasAll(['title', 'status', 'creatorUid', 'creatorName'])
+        && incoming().keys().hasOnly(['title', 'description', 'category', 'status', 'likes', 'commentCount', 'creatorUid', 'creatorName', 'createdAt', 'updatedAt']);
+      allow update: if isValidId(ideaId) && isGroupMember() && isValidIdea(incoming())
+        && incoming().creatorUid == existing().creatorUid
+        && (
+          isAdmin() ||
+          (existing().creatorUid == request.auth.uid
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'likes', 'commentCount', 'updatedAt'])) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'commentCount', 'updatedAt'])
+        );
+      allow delete: if isValidId(ideaId) && isGroupMember() && (isAdmin() || existing().creatorUid == request.auth.uid);
+
+      match /comments/{commentId} {
+        allow get: if isValidId(ideaId) && isValidId(commentId) && isGroupMember();
+        allow list: if isGroupMember();
+        allow create: if isValidId(ideaId) && isValidId(commentId) && isGroupMember() && isValidIdeaComment(incoming())
+          && incoming().authorUid == request.auth.uid
+          && exists(/databases/$(database)/documents/ideas/$(ideaId));
+        allow update: if false;
+        allow delete: if isValidId(ideaId) && isValidId(commentId) && isGroupMember() && (isAdmin() || existing().authorUid == request.auth.uid);
+      }
+    }
+
+    // ─── Albums (Fotoboek — Alleen admins maken albums aan) ─────────────────
+    match /albums/{albumId} {
+      allow get: if isValidId(albumId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(albumId) && isAdmin() && isValidAlbum(incoming())
+        && incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(albumId) && isGroupMember() && isValidAlbum(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['photoCount', 'coverUrl', 'updatedAt'])
+        );
+      allow delete: if isValidId(albumId) && isAdmin();
+    }
+
+    // ─── Photos (Fotoboek — Iedereen kan toevoegen aan bestaande albums) ────
+    match /photos/{photoId} {
+      allow get: if isValidId(photoId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(photoId) && isGroupMember() && isValidPhoto(incoming())
+        && incoming().uploadedByUid == request.auth.uid
+        && exists(/databases/$(database)/documents/albums/$(incoming().albumId));
+      allow update: if isValidId(photoId) && isGroupMember() && isValidPhoto(incoming())
+        && incoming().uploadedByUid == existing().uploadedByUid
+        && incoming().albumId == existing().albumId
+        && (isAdmin() || existing().uploadedByUid == request.auth.uid)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['caption']);
+      allow delete: if isValidId(photoId) && isGroupMember() && (isAdmin() || existing().uploadedByUid == request.auth.uid);
+    }
+
+    // ─── Daily Prompts (Groepsstatistieken) ─────────────────────────────────
+    match /dailyPrompts/{promptId} {
+      allow get: if isValidId(promptId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(promptId) && isAdmin() && isValidDailyPrompt(incoming())
+        && incoming().createdByUid == request.auth.uid;
+      allow update: if isValidId(promptId) && isGroupMember() && isValidDailyPrompt(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['votes', 'submissions', 'updatedAt'])
+        );
+      allow delete: if isValidId(promptId) && isAdmin();
+    }
+
+    // ─── Polls (Groepspeilingen verwijderd — gesloten) ──────────────────────
+    match /polls/{pollId} {
+      allow read, write: if false;
+    }
+
+    // ─── Availability Overrides (Mybombo -> Groepskalender) ─────────────────
+    match /availabilityOverrides/{overrideId} {
+      allow get: if isValidId(overrideId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(overrideId) && isGroupMember() && isValidAvailabilityOverride(incoming())
+        && (isAdmin() || incoming().uid == request.auth.uid);
+      allow update: if isValidId(overrideId) && isGroupMember() && isValidAvailabilityOverride(incoming())
+        && (isAdmin() || (existing().uid == request.auth.uid && incoming().uid == existing().uid));
+      allow delete: if isValidId(overrideId) && isGroupMember() && (isAdmin() || existing().uid == request.auth.uid);
+    }
+
+    // ─── De Mibombo Pot (Gezamenlijke betaalverzoeken) ──────────────────────
+    match /potRequests/{requestId} {
+      allow get: if isValidId(requestId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(requestId) && isGroupMember() && isValidPotRequest(incoming())
+        && incoming().creatorUid == request.auth.uid;
+      allow update: if isValidId(requestId) && isGroupMember() && isValidPotRequest(incoming())
+        && incoming().creatorUid == existing().creatorUid
+        && (
+          isAdmin() ||
+          existing().creatorUid == request.auth.uid ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['shares', 'updatedAt'])
+        );
+      allow delete: if isValidId(requestId) && isGroupMember() && (isAdmin() || existing().creatorUid == request.auth.uid);
+    }
+
+    // ─── Notifications (Interne meldingen) ──────────────────────────────────
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(notifId) && isGroupMember() && isValidNotification(incoming())
+        && incoming().actorUid == request.auth.uid;
+      allow update: if isValidId(notifId) && isGroupMember() && isValidNotification(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['readBy']);
+      allow delete: if isValidId(notifId) && isAdmin();
+    }
+
+    // ─── K.U.B. Crew (Verborgen, Uitsluitend Brent & Luc) ───────────────────
+    match /kubCrew/{docId} {
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(docId) && isAdmin() && isValidKubCrewItem(incoming());
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    // ─── Audit Logs (Beheerderslogboek) ─────────────────────────────────────
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() && isValidAuditLog(incoming())
+        && incoming().actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ─── Groepschat (Algemeen groepsgesprek) ────────────────────────────────
+    match /chatMessages/{messageId} {
+      allow get: if isValidId(messageId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(messageId) && isGroupMember() && isValidChatMessage(incoming())
+        && incoming().authorUid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isValidId(messageId) && isGroupMember()
+        && (isAdmin() || existing().authorUid == request.auth.uid);
+    }
+
+    // ─── Gedeelde Reacties (Afspraak, Activiteit, Agenda, Pot, Foto, Album) ──
+    match /comments/{commentId} {
+      allow get: if isValidId(commentId) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create: if isValidId(commentId) && isGroupMember() && isValidItemComment(incoming())
+        && incoming().authorUid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isValidId(commentId) && isGroupMember()
+        && (isAdmin() || existing().authorUid == request.auth.uid);
+    }
+
+    // ─── Verjaardagsberichten (Server-side zichtbaarheid voor jarige) ────────
+    match /birthdayMessages/{messageId} {
+      allow get: if isValidId(messageId) && isGroupMember()
+        && (existing().visibleToBirthdayPerson == true || isNotBirthdayTarget(existing().targetMemberKey));
+      allow list: if isGroupMember()
+        && (existing().visibleToBirthdayPerson == true || isNotBirthdayTarget(existing().targetMemberKey));
+      allow create: if isValidId(messageId) && isGroupMember() && isValidBirthdayMessage(incoming())
+        && incoming().authorUid == request.auth.uid
+        && (incoming().visibleToBirthdayPerson == true || isNotBirthdayTarget(incoming().targetMemberKey));
+      allow update: if isValidId(messageId) && isGroupMember() && isValidBirthdayMessage(incoming())
+        && existing().authorUid == request.auth.uid
+        && incoming().authorUid == existing().authorUid
+        && incoming().targetMemberKey == existing().targetMemberKey
+        && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'visibleToBirthdayPerson']);
+      allow delete: if isValidId(messageId) && isGroupMember()
+        && (isAdmin() || existing().authorUid == request.auth.uid);
+    }
+
+    // ─── Homepaginafoto's (Alleen beheerders wijzigen; los van profiel/Fotoboek) ─
+    match /homePhotos/{memberKey} {
+      allow get: if isValidId(memberKey) && isValidMemberKey(memberKey) && isGroupMember();
+      allow list: if isGroupMember();
+      allow create, update: if isValidId(memberKey) && isValidMemberKey(memberKey) && isAdmin()
+        && isValidHomePhoto(incoming())
+        && incoming().memberKey == memberKey
+        && incoming().updatedByUid == request.auth.uid;
+      allow delete: if isValidId(memberKey) && isValidMemberKey(memberKey) && isAdmin();
+    }
+
+    // ─── Trash (Prullenbak / Herstel) ───────────────────────────────────────
+    match /trash/{trashId} {
+      allow get: if isValidId(trashId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(trashId) && isAdmin() && isValidTrashItem(incoming())
+        && incoming().deletedByUid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isValidId(trashId) && isAdmin();
+    }
+  }
+}
