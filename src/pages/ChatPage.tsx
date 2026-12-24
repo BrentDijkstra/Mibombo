@@ -59,7 +59,7 @@ export function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-10.5rem)] min-h-[420px]">
+    <div className="flex flex-col h-[calc(100dvh-10.5rem-env(safe-area-inset-top))] min-h-[380px]">
       <div className="flex items-center justify-between gap-3 mb-3 px-0.5 shrink-0">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight text-[#F2F6FA] leading-tight">
@@ -123,7 +123,7 @@ export function ChatPage() {
                           : 'bg-white/[0.05] border-white/[0.09] text-[#E6EEF5] rounded-bl-md'
                       }`}
                     >
-                      <p className="whitespace-pre-wrap">{msg.text}</p>
+                      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{msg.text}</p>
                       <div
                         className={`flex items-center gap-1.5 mt-1 ${
                           isMine ? 'justify-end' : 'justify-start'
@@ -160,7 +160,7 @@ export function ChatPage() {
             onChange={(e) => setText(e.target.value)}
             maxLength={1000}
             placeholder="Stuur een bericht naar de groep..."
-            className="glass-input flex-1 px-3.5 py-2.5 text-[13.5px]"
+            className="glass-input flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-base sm:text-[13.5px]"
           />
           <button
             type="submit"

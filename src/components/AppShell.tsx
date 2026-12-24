@@ -105,55 +105,57 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     activePage === 'admin';
 
   return (
-    <div className="min-h-dvh w-full bg-transparent text-[#F2F6FA] relative flex justify-center">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-transparent text-[#F2F6FA] relative flex justify-center">
       <AmbientBackdrop />
 
       {/* Responsive calm Liquid Glass app column: edge-to-edge on phone, balanced on tablet/desktop */}
-      <div className="w-full max-w-2xl min-h-dvh flex flex-col relative z-10 md:border-x md:border-white/[0.06] md:bg-[#08101C]/20">
-        {/* Refined Liquid Glass Top Header */}
-        <header className="sticky top-0 z-30 glass-nav h-[56px] px-4 sm:px-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <BrandLogo
-              appName={siteConfig.appName}
-              logoUrl={siteConfig.logoUrl}
-              size="sm"
-              variant="compact"
-              onClick={() => navigate('hub')}
-            />
-            {activePage !== 'hub' && (
-              <span className="text-[12.5px] font-medium text-[#98A9BE] truncate max-w-[180px] sm:max-w-[260px]">
-                · {currentPageTitle}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => setNotifOpen(true)}
-              aria-label="Meldingen openen"
-              className="relative h-9 w-9 rounded-full flex items-center justify-center text-[#98A9BE] hover:text-[#F2F6FA] hover:bg-white/[0.06] transition-colors cursor-pointer"
-            >
-              <Bell className="h-[18px] w-[18px]" />
-              {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-[#7FB3D5] text-[#08111E] text-[9.5px] font-bold flex items-center justify-center tabular-nums">
-                  {unreadCount > 9 ? '9+' : unreadCount}
+      <div className="w-full max-w-2xl min-w-0 min-h-dvh flex flex-col relative z-10 overflow-x-clip pt-[calc(56px+env(safe-area-inset-top))] md:border-x md:border-white/[0.06] md:bg-[#08101C]/20">
+        {/* Permanently Fixed Liquid Glass Top Header (respects iPhone notch / Dynamic Island) */}
+        <header className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-2xl z-40 glass-nav pt-[env(safe-area-inset-top)] border-b border-white/[0.09] md:border-x md:border-x-white/[0.06]">
+          <div className="h-[56px] px-4 sm:px-6 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <BrandLogo
+                appName={siteConfig.appName}
+                logoUrl={siteConfig.logoUrl}
+                size="sm"
+                variant="compact"
+                onClick={() => navigate('hub')}
+              />
+              {activePage !== 'hub' && (
+                <span className="text-[12.5px] font-medium text-[#98A9BE] truncate min-w-0 flex-1">
+                  · {currentPageTitle}
                 </span>
               )}
-            </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => navigate('mybombo')}
-              aria-label="Mybombo profiel"
-              className="h-9 w-9 flex items-center justify-center rounded-full hover:bg-white/[0.05] transition-colors cursor-pointer"
-            >
-              <MemberAvatar
-                name={currentMember?.displayName || currentMember?.name || 'M'}
-                photoUrl={currentMember?.photoUrl}
-                size="sm"
-              />
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setNotifOpen(true)}
+                aria-label="Meldingen openen"
+                className="relative h-9 w-9 rounded-full flex items-center justify-center text-[#98A9BE] hover:text-[#F2F6FA] hover:bg-white/[0.06] transition-colors cursor-pointer"
+              >
+                <Bell className="h-[18px] w-[18px]" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-[#7FB3D5] text-[#08111E] text-[9.5px] font-bold flex items-center justify-center tabular-nums">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('mybombo')}
+                aria-label="Mybombo profiel"
+                className="h-9 w-9 flex items-center justify-center rounded-full hover:bg-white/[0.05] transition-colors cursor-pointer"
+              >
+                <MemberAvatar
+                  name={currentMember?.displayName || currentMember?.name || 'M'}
+                  photoUrl={currentMember?.photoUrl}
+                  size="sm"
+                />
+              </button>
+            </div>
           </div>
         </header>
 
@@ -176,7 +178,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         {/* Main Content */}
-        <main className="flex-1 w-full px-4 sm:px-6 pt-5 pb-28">
+        <main className="flex-1 w-full min-w-0 max-w-full px-4 sm:px-6 pt-5 pb-28">
           {children}
         </main>
 
