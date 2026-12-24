@@ -3,9 +3,33 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import './index.css';
 
-// Register standalone PWA service worker (auto-updates silently when a new version deploys)
+// Register standalone PWA service worker and pull updates automatically when returning to the app
+if ('serviceWorker' in navigator) {
+  let reloading = false;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
+}
+
 registerSW({
   immediate: true,
+  onRegisteredSW(_swUrl, registration) {
+    if (!registration) return;
+    const checkUpdate = () => {
+      if (navigator.onLine) {
+        registration.update().catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkUpdate();
+      }
+    });
+    window.setInterval(checkUpdate, 5 * 60 * 1000);
+  },
   onRegisterError() {
     // Ignore SW registration errors silently in unsupported environments
   },
